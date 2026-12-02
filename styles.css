@@ -142,3 +142,18 @@ html:lang(ko) .bridge p{font-family:'Noto Serif KR',serif;font-size:clamp(20px,2
 .row4 .card{gap:16px;padding:clamp(26px,2.6vw,40px)}
 .row4 .card h3{font-size:30px}
 html:lang(ko) .row4 .card h3{font-size:24px}
+
+/* programmes */
+.prog{display:flex;flex-direction:column;gap:clamp(40px,5vw,64px)}
+.prog-group{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:24px 56px;border-top:1px solid var(--ink);padding-top:28px}
+@media(max-width:900px){.prog-group{grid-template-columns:minmax(0,1fr)}}
+.prog-group>div:first-child{display:flex;flex-direction:column;gap:10px}
+.prog-group h3.group{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:32px;line-height:1.1}
+html:lang(ko) .prog-group h3.group{font-family:'Noto Serif KR',serif;font-size:24px;line-height:1.35}
+.prog-group>div:first-child p{font-size:15px;color:var(--ink-2);line-height:1.7}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px}
+.course{background:#E9E6DC;padding:28px 26px;display:flex;flex-direction:column;gap:10px}
+.course .stage{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--moss);line-height:1.2}
+.course h4{margin:0;font-size:19px;font-weight:500;line-height:1.35}
+.course .who{font-size:13px;font-weight:500;color:var(--moss);line-height:1.5}
+.course p:last-child{font-size:15px;line-height:1.7;color:var(--ink-2)}
