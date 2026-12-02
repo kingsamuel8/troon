@@ -157,3 +157,12 @@ html:lang(ko) .prog-group h3.group{font-family:'Noto Serif KR',serif;font-size:2
 .course h4{margin:0;font-size:19px;font-weight:500;line-height:1.35}
 .course .who{font-size:13px;font-weight:500;color:var(--moss);line-height:1.5}
 .course p:last-child{font-size:15px;line-height:1.7;color:var(--ink-2)}
+
+/* careers */
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}
+.req>div{border:1px solid var(--line);padding:clamp(26px,3vw,40px);display:flex;flex-direction:column;gap:16px}
+.req h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;line-height:1.1}
+html:lang(ko) .req h3{font-family:'Noto Serif KR',serif;font-size:22px;line-height:1.35}
+.req .must{color:var(--sage);font-size:13px;letter-spacing:.04em}
+.apply{display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--mist);max-width:640px}
+.apply b{color:var(--ivory);font-weight:500}
