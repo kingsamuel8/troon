@@ -45,7 +45,7 @@ html:lang(ko) .h2{font-family:'Noto Serif KR',serif;font-size:clamp(26px,3vw,42p
 html:lang(ko) .hero h1{font-family:'Noto Serif KR',serif;font-size:clamp(34px,5.4vw,76px);line-height:1.22}
 .hero .lead{font-size:clamp(16px,1.3vw,19px)}
 .ctas{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
-.hero-img{width:calc(100% - 2*max(6vw,20px));margin:0 max(6vw,20px);height:clamp(260px,38vw,560px);object-fit:cover}
+.hero-img{width:calc(100% - 2*max(6vw,20px));margin:0 max(6vw,20px);height:clamp(260px,38vw,560px);object-fit:cover;object-position:center 58%}
 
 /* cards */
 .card{border:1px solid var(--line);padding:clamp(28px,3.4vw,52px);display:flex;flex-direction:column;gap:20px}
