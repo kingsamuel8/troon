@@ -18,15 +18,15 @@
   const STATUS = { booked: '예약', done: '완료', noshow: '노쇼', cancel: '취소' };
 
   let S = load();
-  let ses = JSON.parse(localStorage.getItem(SKEY) || 'null') || { role: 'member', memberId: 'm1', proId: 'pr1', tab: 'home' };
+  let ses = (() => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } })() || { role: 'member', memberId: 'm1', proId: 'pr1', tab: 'home' };
   const ui = { book: {}, adminDate: today(), month: today().slice(0, 7), q: '' };
 
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) { /* 새로 만든다 */ }
-    const s = TGA.seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s;
+    const s = TGA.seed(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 저장 불가 */ } return s;
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-  function saveSes() { localStorage.setItem(SKEY, JSON.stringify(ses)); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가: 화면에서만 유지 */ } }
+  function saveSes() { try { localStorage.setItem(SKEY, JSON.stringify(ses)); } catch (e) { /* 무시 */ } }
 
   /* ---------- 조회 도우미 ---------- */
   const svc = (id) => TGA.SERVICES.find((x) => x.id === id);
@@ -89,6 +89,9 @@
   }
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); }
   function sheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="sheet-bg" data-act="close"></div><div class="sheet-box" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="닫기">×</button>' + html + '</div>'; s.hidden = false; }
+  let pending = null;
+  /* 브라우저 confirm 대신 앱 안의 확인 창 (앱 미리보기 창에서는 confirm이 막힌다) */
+  function ask(msg, fn) { pending = fn; sheet('<h2>' + esc(msg) + '</h2><div class="acts"><button class="btn-sm line" data-act="close">아니요</button><button class="btn-sm" data-act="yes">예</button></div>'); }
   function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
 
   const bookingLine = (b, who) => {
@@ -359,12 +362,13 @@
         toast('예약했습니다'); ui.book = {}; ses.tab = 'mine'; render();
       }
     },
-    'm-cancel': (id) => { if (!confirm('이 예약을 취소할까요?')) return; S.bookings.find((b) => b.id === id).status = 'cancel'; save(); render(); toast('예약을 취소했습니다'); },
+    'm-cancel': (id) => ask('이 예약을 취소할까요?', () => { S.bookings.find((b) => b.id === id).status = 'cancel'; save(); render(); toast('예약을 취소했습니다'); }),
+    yes: () => { const f = pending; pending = null; closeSheet(); if (f) f(); },
     done: (id) => complete(id, 'done'),
     noshow: (id) => complete(id, 'noshow'),
     day: (n) => { ui.adminDate = n === '0' ? today() : addDays(ui.adminDate, Number(n)); render(); },
     'a-bk': (id) => sheet(bookingSheet(S.bookings.find((b) => b.id === id))),
-    'a-cancel': (id) => { if (!confirm('예약을 취소할까요?')) return; S.bookings.find((b) => b.id === id).status = 'cancel'; save(); closeSheet(); render(); toast('취소했습니다'); },
+    'a-cancel': (id) => ask('예약을 취소할까요?', () => { S.bookings.find((b) => b.id === id).status = 'cancel'; save(); render(); toast('취소했습니다'); }),
     'a-collect': (id) => sheet(collectSheet(S.bookings.find((b) => b.id === id))),
     'a-new': () => { ui.nb = {}; sheet(newBookingSheet(ui.nb)); },
     'a-mem': (id) => sheet(memberSheet(mem(id))),
@@ -375,7 +379,7 @@
       const csv = '﻿' + lines.map((l) => l.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '트룬_올림픽_정산_' + ui.month + '.csv'; a.click();
     },
-    reset: () => { if (!confirm('예시 데이터로 되돌릴까요?')) return; S = TGA.seed(); save(); render(); toast('되돌렸습니다'); }
+    reset: () => ask('예시 데이터로 되돌릴까요?', () => { S = TGA.seed(); save(); render(); toast('되돌렸습니다'); })
   };
 
   document.addEventListener('click', (e) => {
