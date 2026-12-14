@@ -1,0 +1,13 @@
+{
+  "name": "트룬골프아카데미 · 올림픽 스포츠 칼리지",
+  "short_name": "트룬 아카데미",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F1EA",
+  "theme_color": "#0E2620",
+  "icons": [
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
