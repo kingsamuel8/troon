@@ -166,3 +166,31 @@ html:lang(ko) .req h3{font-family:'Noto Serif KR',serif;font-size:22px;line-heig
 .req .must{color:var(--sage);font-size:13px;letter-spacing:.04em}
 .apply{display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--mist);max-width:640px}
 .apply b{color:var(--ivory);font-weight:500}
+
+/* core programmes / winter camp */
+.camp{border-top:1px solid rgba(243,241,234,.14)}
+.camp-season{display:inline-block;align-self:flex-start;margin-top:4px;padding:8px 16px;border:1px solid var(--sage);color:var(--sage);font-size:14px;letter-spacing:.04em}
+.flow{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:32px}
+.flow li{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.flow span{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--sage);line-height:1}
+.flow b{font-size:18px;font-weight:500}
+.flow p{font-size:14px;font-weight:300;color:var(--mist);line-height:1.7}
+.camp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.pkg{background:var(--green-2);border:1px solid var(--line);padding:clamp(26px,2.6vw,36px);display:flex;flex-direction:column;gap:16px}
+.pkg-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--sage);line-height:1.2}
+.pkg h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;line-height:1.12}
+html:lang(ko) .pkg h3{font-family:'Noto Serif KR',serif;font-size:23px;line-height:1.35}
+.pkg-who{font-size:14px;color:var(--ivory);font-weight:500}
+.pkg .ticks{font-size:14px;gap:10px}
+.pkg .ticks li{padding-top:10px}
+.pkg details{font-size:13px;color:var(--mist);border-top:1px solid rgba(243,241,234,.14);padding-top:12px}
+.pkg summary{cursor:pointer;color:var(--sage);font-size:14px;padding:4px 0}
+.pkg details p{margin-top:10px;line-height:1.65}
+.pkg details b{color:var(--ivory);font-weight:500;margin-right:6px}
+.price{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price b{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:34px;line-height:1;color:var(--ivory)}
+html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
+.price span{font-size:13px;color:var(--muted)}
+.camp-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px 48px;border-top:1px solid var(--line);padding-top:28px}
+.camp-foot>div{display:flex;flex-direction:column;gap:8px}
+.camp-foot p:last-child{font-size:14px;font-weight:300;color:#E4E2DA;line-height:1.7}
