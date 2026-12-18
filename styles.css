@@ -294,3 +294,13 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .bg-lake{background-image:url(/images/members/lake-boathouse.jpg);background-position:center 80%}
 .bg-river{background-image:url(/images/members/mountain-river.jpg)}
 .bg-forest{background-image:url(/images/members/forest-path.jpg);background-position:center 70%}
+.m-admin{padding:0 max(6vw,20px) clamp(72px,9vw,136px);display:flex;flex-direction:column;gap:20px;overflow-x:auto}
+.m-admin .m-tabs{max-width:560px}
+.m-admin .h3{margin-top:24px}
+.m-admin .m-sum{font-size:15px;color:var(--ivory)}
+.m-act{white-space:nowrap}
+.m-btn{background:var(--ivory);color:var(--green);border:1px solid var(--ivory);font:inherit;font-size:13px;padding:6px 14px;cursor:pointer;margin-right:6px}
+.m-btn.line{background:transparent;color:var(--ivory);border-color:rgba(243,241,234,.4)}
+.m-btn:hover{opacity:.8}
+.m-seat{width:72px;background:transparent;border:1px solid rgba(243,241,234,.35);color:var(--ivory);font:inherit;font-size:14px;padding:4px 8px}
+.m-badge.s-pending{color:var(--sage);border-color:var(--sage)}
