@@ -221,6 +221,7 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 
 /* members (멤버십 · 멤버 전용 투어) */
 .members main{min-height:60vh}
+.members [hidden]{display:none!important}
 .m-user{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
 .m-user a,.m-link{padding:12px 0}
 .m-link{background:none;border:0;color:var(--mist);font:inherit;font-size:14px;cursor:pointer;padding:12px 0;text-align:left}
@@ -263,7 +264,7 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .m-book .price{margin-top:0;padding-top:0;border-top:0}
 .m-book #payment-method,.m-book #agreement{background:#fff;border-radius:6px;overflow:hidden}
 .m-book #pay{display:flex;flex-direction:column;gap:14px}
-.m-book #pay[hidden]{display:none}
+
 .m-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mist)}
 .m-total b{font-family:'Noto Serif KR',serif;font-size:22px;color:var(--ivory);font-weight:500}
 .m-itin{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:0;font-size:15px}
@@ -286,3 +287,10 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .m-courses small{color:var(--muted);font-size:12px}
 .m-courses span{color:var(--sage);font-size:13px}
 .m-courses p{font-size:14px;color:#E4E2DA;font-weight:300;margin-top:6px}
+.m-hero.m-bg{max-width:none;min-height:clamp(320px,42vw,520px);justify-content:flex-end;padding-bottom:clamp(40px,5vw,72px);background-size:cover;background-position:center;position:relative}
+.m-hero.m-bg>*{max-width:760px;position:relative}
+.m-hero.m-bg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,38,32,.15) 0%,rgba(14,38,32,.55) 55%,var(--green) 100%)}
+.m-hero.m-bg .lead{color:#E4E2DA}
+.bg-lake{background-image:url(/images/members/lake-boathouse.jpg);background-position:center 80%}
+.bg-river{background-image:url(/images/members/mountain-river.jpg)}
+.bg-forest{background-image:url(/images/members/forest-path.jpg);background-position:center 70%}
