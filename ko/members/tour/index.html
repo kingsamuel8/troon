@@ -37,10 +37,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/members/config.js"></script>
 <script src="/members/members.js"></script>
-<script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (async () => {
-  const { sb, esc, won, $, fmtDate, requireActive, callFn, C } = TGA;
+  const { sb, esc, won, $, fmtDate, requireActive, callFn } = TGA;
   const m = await requireActive();
   if (!m) return;
   const slug = new URLSearchParams(location.search).get("t");
@@ -82,18 +81,13 @@
         <form id="f-book" class="m-form">
           <label>출발일<select name="departure_id" required>${opts || '<option value="">예정된 출발일이 없습니다</option>'}</select></label>
           <label>인원<select name="party_size">${party}</select></label>
+          <label>휴대폰 (결제 안내용)<input name="phone" type="tel" required value="${esc(m.member.phone || "")}" placeholder="010-0000-0000"></label>
           <label>요청 사항 (선택)<textarea name="note" rows="3" maxlength="500" placeholder="1인실, 식사 제한 등"></textarea></label>
           <p class="m-total">합계 <b id="total">${won(t.price_krw * t.min_party)}</b></p>
           <button class="btn btn-solid" type="submit" ${opts ? "" : "disabled"}>예약하고 결제하기</button>
         </form>
-        <div id="pay" hidden>
-          <div id="payment-method"></div>
-          <div id="agreement"></div>
-          <button class="btn btn-solid" id="pay-btn" type="button">결제하기</button>
-          <button class="m-link" id="pay-back" type="button">← 예약 내용 바꾸기</button>
-        </div>
         <p class="m-msg" id="msg" role="status"></p>
-        <p class="m-fine">결제가 끝나면 예약이 확정됩니다. 여권 사본은 예약 확정 후 담당자가 따로 받습니다. 취소 수수료는 왼쪽 규정을 따릅니다.</p>
+        <p class="m-fine">페이앱 결제창(카드·카카오페이·네이버페이 등)에서 결제가 끝나면 예약이 확정됩니다. 여권 사본은 예약 확정 후 담당자가 따로 받습니다. 취소 수수료는 왼쪽 규정을 따릅니다.</p>
       </aside>
     </div>`;
 
@@ -101,37 +95,15 @@
   const msg = (s, bad) => { $("#msg").textContent = s; $("#msg").classList.toggle("bad", !!bad); };
   f.party_size.onchange = () => $("#total").textContent = won(t.price_krw * Number(f.party_size.value));
 
-  let widgets, order;
   f.onsubmit = async (e) => {
     e.preventDefault();
-    msg("예약을 만드는 중…");
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    msg("결제창을 여는 중…");
     try {
-      order = await callFn("troon-tour-booking", { departure_id: f.departure_id.value, party_size: Number(f.party_size.value), note: f.note.value });
-    } catch (err) { return msg(err.message, true); }
-    msg("");
-    f.hidden = true; $("#pay").hidden = false;
-    if (!widgets) {
-      const toss = TossPayments(C.tossClientKey);
-      widgets = toss.widgets({ customerKey: m.session.user.id });
-      await widgets.setAmount({ currency: "KRW", value: order.amount });
-      await Promise.all([
-        widgets.renderPaymentMethods({ selector: "#payment-method", variantKey: "DEFAULT" }),
-        widgets.renderAgreement({ selector: "#agreement", variantKey: "AGREEMENT" }),
-      ]);
-    } else {
-      await widgets.setAmount({ currency: "KRW", value: order.amount });
-    }
-  };
-  $("#pay-back").onclick = () => { $("#pay").hidden = true; f.hidden = false; };
-  $("#pay-btn").onclick = async () => {
-    try {
-      await widgets.requestPayment({
-        orderId: order.order_id, orderName: order.order_name,
-        customerName: order.customer_name, customerEmail: order.customer_email,
-        successUrl: location.origin + "/ko/members/pay/success/",
-        failUrl: location.origin + "/ko/members/pay/fail/",
-      });
-    } catch (err) { msg(err.message || "결제를 진행하지 못했습니다.", true); }
+      const order = await callFn("troon-tour-booking", { departure_id: f.departure_id.value, party_size: Number(f.party_size.value), note: f.note.value, phone: f.phone.value });
+      location.href = order.pay_url;   // 페이앱 결제창으로 이동, 결제 후 결제 완료 화면으로 돌아온다
+    } catch (err) { msg(err.message, true); btn.disabled = false; }
   };
 })();
 </script>
