@@ -1,4 +1,6 @@
-// 멤버 전용 투어 예약 만들기: 금액은 서버에서 계산하고 결제 대기 예약을 만든다.
+// 멤버 전용 투어 예약 만들기: 금액은 서버에서 계산하고 결제 대기 예약을 만든 뒤 페이앱 결제창 주소를 돌려준다.
+// 페이앱 문서: https://docs.payapp.kr/dev_center01.html  (REST payrequest)
+// 비밀값(대시보드 Edge Functions → Secrets): PAYAPP_USERID, PAYAPP_LINKKEY, PAYAPP_LINKVAL, PAYAPP_REQUESTKEY
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -6,6 +8,12 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+const PAYAPP_API = "https://api.payapp.kr/oapi/v2";
+const sha256 = async (t: string) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+// 페이앱 요청 시각: 한국 시간 yyyymmddhhiiss (±15분)
+const kstStamp = () => new Date(Date.now() + 9 * 3600e3).toISOString().replace(/[-:T]/g, "").slice(0, 14);
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -19,12 +27,15 @@ Deno.serve(async (req) => {
   if (uerr || !u?.user) return json({ error: "로그인이 필요합니다." }, 401);
   const user = u.user;
 
-  let body: { departure_id?: string; party_size?: number; note?: string };
+  let body: { departure_id?: string; party_size?: number; note?: string; phone?: string };
   try { body = await req.json(); } catch { return json({ error: "잘못된 요청입니다." }, 400); }
   const party = Number(body.party_size);
   if (!body.departure_id || !Number.isInteger(party) || party < 1) return json({ error: "출발일과 인원을 확인해 주세요." }, 400);
 
-  const { data: member } = await admin.from("troon_members").select("status,name").eq("id", user.id).maybeSingle();
+  const userid = Deno.env.get("PAYAPP_USERID"), requestkey = Deno.env.get("PAYAPP_REQUESTKEY");
+  if (!userid || !requestkey) return json({ error: "결제 설정을 준비 중입니다. 잠시 뒤 다시 시도해 주세요." }, 503);
+
+  const { data: member } = await admin.from("troon_members").select("status,name,phone").eq("id", user.id).maybeSingle();
   if (!member || member.status !== "active") return json({ error: "승인된 멤버만 예약할 수 있습니다." }, 403);
 
   const { data: dep } = await admin.from("troon_tour_departures")
@@ -40,6 +51,9 @@ Deno.serve(async (req) => {
   const { data: left } = await admin.rpc("troon_seats_left", { dep: dep.id });
   if ((left ?? 0) < party) return json({ error: `남은 자리가 ${left ?? 0}석입니다.` }, 409);
 
+  const phone = String(body.phone || member.phone || "").replace(/\D/g, "");
+  if (phone.length < 10) return json({ error: "결제 안내를 받을 휴대폰 번호를 입력해 주세요." }, 400);
+
   const amount = tour.price_krw * party;
   const orderId = `TGA-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8)}`;
   const orderName = `${tour.title} ${dep.start_date} ${party}명`.slice(0, 100);
@@ -51,5 +65,23 @@ Deno.serve(async (req) => {
   });
   if (insErr) return json({ error: "예약을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요." }, 500);
 
-  return json({ order_id: orderId, amount, order_name: orderName, customer_name: member.name, customer_email: user.email });
+  const origin = (req.headers.get("Origin") || "").replace(/\/$/, "");
+  const site = /^https:\/\/(www\.)?troon\.kr$/.test(origin) ? origin : "https://troon.kr";
+  const requestdate = kstStamp();
+  const form = new URLSearchParams({
+    cmd: "payrequest", userid, goodname: orderName, price: String(amount), recvphone: phone,
+    feedbackurl: `${Deno.env.get("SUPABASE_URL")}/functions/v1/troon-payapp-feedback`,
+    var1: orderId, smsuse: "n", checkretry: "y",
+    returnurl: `${site}/ko/members/pay/success/?orderId=${orderId}`,
+    requestdate, hash: await sha256(userid + requestdate + requestkey),
+  });
+  const res = await fetch(PAYAPP_API, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" }, body: form.toString() });
+  const out = Object.fromEntries(new URLSearchParams(await res.text()));
+  if (out.state !== "1" || !out.payurl) {
+    await admin.from("troon_bookings").update({ status: "failed", payment_raw: out }).eq("order_id", orderId);
+    return json({ error: "결제창을 열지 못했습니다. " + (out.errorMessage || "잠시 뒤 다시 시도해 주세요.") }, 502);
+  }
+  await admin.from("troon_bookings").update({ payment_key: out.mul_no }).eq("order_id", orderId);
+
+  return json({ order_id: orderId, amount, order_name: orderName, pay_url: out.payurl });
 });
