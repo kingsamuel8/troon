@@ -111,7 +111,7 @@ create trigger troon_on_auth_user_created after insert on auth.users
 
 -- 승인 시각 기록
 create or replace function public.troon_stamp_member_approval() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   if new.status = 'active' and old.status is distinct from 'active' then new.approved_at := now(); end if;
   return new;
@@ -127,10 +127,11 @@ alter table public.troon_tour_departures enable row level security;
 alter table public.troon_bookings enable row level security;
 
 drop policy if exists troon_members_self_read on public.troon_members;
-create policy troon_members_self_read on public.troon_members for select to authenticated using (id = auth.uid());
+create policy troon_members_self_read on public.troon_members for select to authenticated using (id = (select auth.uid()));
 drop policy if exists troon_members_self_update on public.troon_members;
-create policy troon_members_self_update on public.troon_members for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy troon_members_self_update on public.troon_members for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 revoke insert, update, delete on public.troon_members from anon, authenticated;
+revoke select on public.troon_members from anon;
 grant select on public.troon_members to authenticated;
 grant update (name, phone) on public.troon_members to authenticated;   -- 상태·등급은 본인이 못 바꾼다
 
@@ -147,7 +148,7 @@ revoke insert, update, delete on public.troon_tour_departures from authenticated
 grant select on public.troon_tour_departures to authenticated;
 
 drop policy if exists troon_bookings_self_read on public.troon_bookings;
-create policy troon_bookings_self_read on public.troon_bookings for select to authenticated using (member_id = auth.uid());
+create policy troon_bookings_self_read on public.troon_bookings for select to authenticated using (member_id = (select auth.uid()));
 revoke all on public.troon_bookings from anon;
 revoke insert, update, delete on public.troon_bookings from authenticated;
 grant select on public.troon_bookings to authenticated;
@@ -167,3 +168,5 @@ revoke execute on function public.troon_apply(text,text) from public, anon;
 grant execute on function public.troon_apply(text,text) to authenticated;
 revoke execute on function public.troon_is_active_member() from public, anon;
 grant execute on function public.troon_is_active_member() to authenticated, service_role;
+revoke execute on function public.troon_handle_new_member() from public, anon, authenticated;
+revoke execute on function public.troon_stamp_member_approval() from public, anon, authenticated;

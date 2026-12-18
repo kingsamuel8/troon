@@ -13,8 +13,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const secret = Deno.env.get("TOSS_SECRET_KEY");
-  if (!secret) return json({ error: "결제 설정이 아직 끝나지 않았습니다." }, 500);
+  // 실제 키(TOSS_SECRET_KEY)가 없으면 토스 공개 문서용 테스트 키로 동작한다 (실제 돈이 나가지 않음).
+  // 오픈 때 대시보드 Edge Functions → Secrets 에 live_gsk_... 키를 넣고, config.js 클라이언트 키도 live 로 바꾼다.
+  const secret = Deno.env.get("TOSS_SECRET_KEY") || "test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6";
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
