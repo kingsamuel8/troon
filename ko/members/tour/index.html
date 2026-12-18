@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>투어 상세·예약 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-detail" id="detail"><p class="m-msg">불러오는 중…</p></section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script>
+(async () => {
+  const { sb, esc, won, $, fmtDate, requireActive, callFn, C } = TGA;
+  const m = await requireActive();
+  if (!m) return;
+  const slug = new URLSearchParams(location.search).get("t");
+  const box = $("#detail");
+  const { data: t } = await sb.from("troon_tours").select("*").eq("slug", slug).maybeSingle();
+  if (!t) return box.innerHTML = '<p class="m-msg bad">투어를 찾을 수 없습니다.</p><a class="btn btn-line" href="/ko/members/tours/">투어 목록</a>';
+  document.title = `${t.title} | 트룬 골프 아카데미 멤버십`;
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: deps } = await sb.from("troon_tour_departures").select("id,start_date,end_date,status").eq("tour_id", t.id).gt("start_date", today).order("start_date");
+  const left = {};
+  await Promise.all((deps || []).map(async (d) => { const r = await sb.rpc("troon_seats_left", { dep: d.id }); left[d.id] = r.data ?? 0; }));
+  const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+  const opts = (deps || []).map((d) => {
+    const n = left[d.id], off = d.status !== "open" || n < t.min_party;
+    return `<option value="${d.id}" ${off ? "disabled" : ""}>${fmtDate(d.start_date)} ~ ${fmtDate(d.end_date)} · ${off ? "마감" : `남은 자리 ${n}석`}</option>`;
+  }).join("");
+  const party = Array.from({ length: t.max_party - t.min_party + 1 }, (_, i) => t.min_party + i).map((n) => `<option value="${n}">${n}명</option>`).join("");
+
+  box.innerHTML = `
+    <a class="back" href="/ko/members/tours/">← 멤버 투어 목록</a>
+    ${t.image_url ? `<img class="m-cover" src="${esc(t.image_url)}" alt="">` : ""}
+    <div class="m-cols">
+      <article class="m-info">
+        <p class="eyebrow">${esc(t.region || "")}${t.nights != null ? ` · ${t.nights}박${t.days}일` : ""}</p>
+        <h1 class="h2">${esc(t.title)}</h1>
+        ${t.subtitle ? `<p class="m-sub">${esc(t.subtitle)}</p>` : ""}
+        ${t.description ? `<p class="lead">${esc(t.description)}</p>` : ""}
+        ${t.gallery?.length ? `<div class="m-gallery">${t.gallery.map((g) => `<img src="${esc(g)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+        ${t.courses?.length ? `<h2 class="h3">골프 코스</h2><div class="m-courses">${t.courses.map((c) => `<div><b>${esc(c.name)}</b><small>${esc(c.en || "")}</small><span>${esc(c.spec || "")}</span><p>${esc(c.text || "")}</p></div>`).join("")}</div>` : ""}
+        ${t.hotel ? `<h2 class="h3">숙소</h2><div class="m-courses"><div><b>${esc(t.hotel.name)}</b><p>${esc(t.hotel.text || "")}</p></div></div>` : ""}
+        ${t.itinerary?.length ? `<h2 class="h3">일정</h2><dl class="m-itin">${t.itinerary.map((d) => `<dt>${esc(d.day)}</dt><dd>${esc(d.text)}</dd>`).join("")}</dl>` : ""}
+        ${t.includes?.length ? `<h2 class="h3">포함</h2><ul class="ticks">${list(t.includes)}</ul>` : ""}
+        ${t.excludes?.length ? `<h2 class="h3">불포함</h2><ul class="ticks m-ex">${list(t.excludes)}</ul>` : ""}
+        ${t.notes?.length ? `<h2 class="h3">참고</h2><ul class="ticks m-ex">${list(t.notes)}</ul>` : ""}
+        ${t.cancel_policy?.length ? `<h2 class="h3">취소 수수료</h2><ul class="ticks m-ex">${list(t.cancel_policy)}</ul>` : ""}
+      </article>
+      <aside class="m-book">
+        <p class="price"><b>${won(t.price_krw)}</b><span>1인</span></p>
+        <form id="f-book" class="m-form">
+          <label>출발일<select name="departure_id" required>${opts || '<option value="">예정된 출발일이 없습니다</option>'}</select></label>
+          <label>인원<select name="party_size">${party}</select></label>
+          <label>요청 사항 (선택)<textarea name="note" rows="3" maxlength="500" placeholder="1인실, 식사 제한 등"></textarea></label>
+          <p class="m-total">합계 <b id="total">${won(t.price_krw * t.min_party)}</b></p>
+          <button class="btn btn-solid" type="submit" ${opts ? "" : "disabled"}>예약하고 결제하기</button>
+        </form>
+        <div id="pay" hidden>
+          <div id="payment-method"></div>
+          <div id="agreement"></div>
+          <button class="btn btn-solid" id="pay-btn" type="button">결제하기</button>
+          <button class="m-link" id="pay-back" type="button">← 예약 내용 바꾸기</button>
+        </div>
+        <p class="m-msg" id="msg" role="status"></p>
+        <p class="m-fine">결제가 끝나면 예약이 확정됩니다. 여권 사본은 예약 확정 후 담당자가 따로 받습니다. 취소 수수료는 왼쪽 규정을 따릅니다.</p>
+      </aside>
+    </div>`;
+
+  const f = $("#f-book");
+  const msg = (s, bad) => { $("#msg").textContent = s; $("#msg").classList.toggle("bad", !!bad); };
+  f.party_size.onchange = () => $("#total").textContent = won(t.price_krw * Number(f.party_size.value));
+
+  let widgets, order;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    msg("예약을 만드는 중…");
+    try {
+      order = await callFn("troon-tour-booking", { departure_id: f.departure_id.value, party_size: Number(f.party_size.value), note: f.note.value });
+    } catch (err) { return msg(err.message, true); }
+    msg("");
+    f.hidden = true; $("#pay").hidden = false;
+    if (!widgets) {
+      const toss = TossPayments(C.tossClientKey);
+      widgets = toss.widgets({ customerKey: m.session.user.id });
+      await widgets.setAmount({ currency: "KRW", value: order.amount });
+      await Promise.all([
+        widgets.renderPaymentMethods({ selector: "#payment-method", variantKey: "DEFAULT" }),
+        widgets.renderAgreement({ selector: "#agreement", variantKey: "AGREEMENT" }),
+      ]);
+    } else {
+      await widgets.setAmount({ currency: "KRW", value: order.amount });
+    }
+  };
+  $("#pay-back").onclick = () => { $("#pay").hidden = true; f.hidden = false; };
+  $("#pay-btn").onclick = async () => {
+    try {
+      await widgets.requestPayment({
+        orderId: order.order_id, orderName: order.order_name,
+        customerName: order.customer_name, customerEmail: order.customer_email,
+        successUrl: location.origin + "/ko/members/pay/success/",
+        failUrl: location.origin + "/ko/members/pay/fail/",
+      });
+    } catch (err) { msg(err.message || "결제를 진행하지 못했습니다.", true); }
+  };
+})();
+</script>
+</body>
+</html>

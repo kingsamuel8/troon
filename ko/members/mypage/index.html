@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 예약 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-hero">
+<p class="eyebrow">My Bookings</p>
+<h1 class="h2">내 예약</h1>
+</section>
+<section class="m-list" id="list"><p class="m-msg">불러오는 중…</p></section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script>
+(async () => {
+  const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
+  if (!(await requireActive())) return;
+  const { data } = await sb.from("troon_bookings")
+    .select("order_id,order_name,party_size,amount_krw,status,receipt_url,created_at,troon_tour_departures(start_date,end_date)")
+    .neq("status", "pending_payment").order("created_at", { ascending: false });
+  const box = $("#list");
+  if (!data?.length) return box.innerHTML = '<p class="m-msg">아직 예약이 없습니다.</p><a class="btn btn-solid" href="/ko/members/tours/">멤버 투어 보기</a>';
+  box.innerHTML = `<table class="m-table"><thead><tr><th>상품</th><th>일정</th><th>인원</th><th>금액</th><th>상태</th></tr></thead><tbody>${
+    data.map((b) => `<tr><td>${esc(b.order_name)}<small>${esc(b.order_id)}</small></td>
+      <td>${b.troon_tour_departures ? fmtDate(b.troon_tour_departures.start_date) + " ~ " + fmtDate(b.troon_tour_departures.end_date) : ""}</td>
+      <td>${b.party_size}명</td><td>${won(b.amount_krw)}</td>
+      <td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span>${b.receipt_url ? ` <a href="${esc(b.receipt_url)}" target="_blank" rel="noopener">영수증</a>` : ""}</td></tr>`).join("")
+  }</tbody></table><p class="m-fine">취소·일정 변경은 상담 문의로 예약 번호와 함께 요청해 주세요.</p>`;
+})();
+</script>
+</body>
+</html>
