@@ -30,6 +30,11 @@ create table if not exists public.tours (
   min_party int not null default 1,
   max_party int not null default 4,
   image_url text,
+  gallery text[] not null default '{}',          -- 사진 경로 목록
+  courses jsonb not null default '[]'::jsonb,     -- [{"name":"","en":"","spec":"","text":""}]
+  hotel jsonb,                                    -- {"name":"","text":""}
+  notes text[] not null default '{}',             -- 비고 (추가 요금 등)
+  cancel_policy text[] not null default '{}',     -- 취소 수수료 규정
   is_published boolean not null default false,
   sort int not null default 0,
   created_at timestamptz not null default now()

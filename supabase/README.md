@@ -5,7 +5,7 @@ troon.kr은 정적 사이트라 로그인·예약·결제 기록은 Supabase에 
 ## 처음 연결할 때
 1. Supabase에 트룬 전용 프로젝트를 만든다 (서울 ap-northeast-2).
 2. `migrations/20261218000000_members_tours.sql` 실행.
-3. (선택) `seed_example_tours.sql`로 예시 상품 2개 넣기. 실제 상품이 정해지면 지운다.
+3. (선택) `seed_tours.sql`로 후지산 투어 2개 상품과 2027년 3~5월 출발일 넣기.
 4. Edge Function 두 개 배포: `tour-booking`, `tour-payment-confirm` (JWT 확인 켬).
 5. Edge Function 비밀값 `TOSS_SECRET_KEY` 등록. 테스트는 토스 문서용 테스트 시크릿 키, 오픈 때 가맹 계약 후 받은 실제 시크릿 키.
 6. `/members/config.js`에 Supabase URL과 공개 키(anon/publishable)를 넣는다. 오픈 때 토스 클라이언트 키도 실제 키로 바꾼다.

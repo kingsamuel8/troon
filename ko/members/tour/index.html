@@ -68,9 +68,14 @@
         <h1 class="h2">${esc(t.title)}</h1>
         ${t.subtitle ? `<p class="m-sub">${esc(t.subtitle)}</p>` : ""}
         ${t.description ? `<p class="lead">${esc(t.description)}</p>` : ""}
+        ${t.gallery?.length ? `<div class="m-gallery">${t.gallery.map((g) => `<img src="${esc(g)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+        ${t.courses?.length ? `<h2 class="h3">골프 코스</h2><div class="m-courses">${t.courses.map((c) => `<div><b>${esc(c.name)}</b><small>${esc(c.en || "")}</small><span>${esc(c.spec || "")}</span><p>${esc(c.text || "")}</p></div>`).join("")}</div>` : ""}
+        ${t.hotel ? `<h2 class="h3">숙소</h2><div class="m-courses"><div><b>${esc(t.hotel.name)}</b><p>${esc(t.hotel.text || "")}</p></div></div>` : ""}
         ${t.itinerary?.length ? `<h2 class="h3">일정</h2><dl class="m-itin">${t.itinerary.map((d) => `<dt>${esc(d.day)}</dt><dd>${esc(d.text)}</dd>`).join("")}</dl>` : ""}
         ${t.includes?.length ? `<h2 class="h3">포함</h2><ul class="ticks">${list(t.includes)}</ul>` : ""}
         ${t.excludes?.length ? `<h2 class="h3">불포함</h2><ul class="ticks m-ex">${list(t.excludes)}</ul>` : ""}
+        ${t.notes?.length ? `<h2 class="h3">참고</h2><ul class="ticks m-ex">${list(t.notes)}</ul>` : ""}
+        ${t.cancel_policy?.length ? `<h2 class="h3">취소 수수료</h2><ul class="ticks m-ex">${list(t.cancel_policy)}</ul>` : ""}
       </article>
       <aside class="m-book">
         <p class="price"><b>${won(t.price_krw)}</b><span>1인</span></p>
@@ -88,7 +93,7 @@
           <button class="m-link" id="pay-back" type="button">← 예약 내용 바꾸기</button>
         </div>
         <p class="m-msg" id="msg" role="status"></p>
-        <p class="m-fine">결제가 끝나면 예약이 확정됩니다. 취소·환불 규정은 예약 확정 안내에서 확인해 주세요.</p>
+        <p class="m-fine">결제가 끝나면 예약이 확정됩니다. 여권 사본은 예약 확정 후 담당자가 따로 받습니다. 취소 수수료는 왼쪽 규정을 따릅니다.</p>
       </aside>
     </div>`;
 
