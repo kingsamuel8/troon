@@ -1,0 +1,147 @@
+-- TROON 멤버십 · 멤버 전용 골프 투어 · 예약/결제
+-- 회원 승인 방법: members 표에서 status 를 'active' 로 바꾸면 투어를 보고 예약할 수 있다.
+
+create table if not exists public.members (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  name text not null,
+  phone text,
+  status text not null default 'pending' check (status in ('pending','active','suspended')),
+  tier text not null default 'member',
+  admin_note text,
+  created_at timestamptz not null default now(),
+  approved_at timestamptz
+);
+
+create table if not exists public.tours (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  subtitle text,
+  region text,
+  nights int,
+  days int,
+  summary text,
+  description text,
+  includes text[] not null default '{}',
+  excludes text[] not null default '{}',
+  itinerary jsonb not null default '[]'::jsonb,   -- [{"day":"1일차","text":"..."}]
+  price_krw int not null check (price_krw > 0),  -- 1인 가격(원)
+  min_party int not null default 1,
+  max_party int not null default 4,
+  image_url text,
+  is_published boolean not null default false,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.tour_departures (
+  id uuid primary key default gen_random_uuid(),
+  tour_id uuid not null references public.tours(id) on delete cascade,
+  start_date date not null,
+  end_date date not null,
+  seats int not null check (seats >= 0),
+  status text not null default 'open' check (status in ('open','closed')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.bookings (
+  id uuid primary key default gen_random_uuid(),
+  order_id text unique not null,
+  member_id uuid not null references auth.users(id) on delete restrict,
+  tour_id uuid not null references public.tours(id),
+  departure_id uuid not null references public.tour_departures(id),
+  party_size int not null check (party_size > 0),
+  amount_krw int not null check (amount_krw > 0),
+  order_name text not null,
+  note text,
+  status text not null default 'pending_payment'
+    check (status in ('pending_payment','paid','failed','cancel_requested','cancelled')),
+  payment_key text,
+  payment_method text,
+  receipt_url text,
+  paid_at timestamptz,
+  payment_raw jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists bookings_member_idx on public.bookings(member_id);
+create index if not exists bookings_departure_idx on public.bookings(departure_id);
+
+-- 승인된 회원인지
+create or replace function public.is_active_member() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.members where id = auth.uid() and status = 'active');
+$$;
+
+-- 출발일별 남은 자리 (결제 완료 + 30분 안의 결제 대기 건을 뺀다)
+create or replace function public.departure_seats_left(dep uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select greatest(d.seats - coalesce((
+    select sum(b.party_size) from public.bookings b
+    where b.departure_id = d.id
+      and (b.status in ('paid','cancel_requested')
+           or (b.status = 'pending_payment' and b.created_at > now() - interval '30 minutes'))
+  ),0), 0)::int
+  from public.tour_departures d where d.id = dep;
+$$;
+revoke execute on function public.departure_seats_left(uuid) from public, anon;
+grant execute on function public.departure_seats_left(uuid) to authenticated, service_role;
+
+-- 가입하면 members 행을 자동으로 만든다 (상태: 승인 대기)
+create or replace function public.handle_new_member() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.members(id, email, name, phone)
+  values (new.id, new.email,
+          coalesce(nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)),
+          new.raw_user_meta_data->>'phone')
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created_member on auth.users;
+create trigger on_auth_user_created_member after insert on auth.users
+  for each row execute function public.handle_new_member();
+
+-- 승인 시각 기록
+create or replace function public.stamp_member_approval() returns trigger
+language plpgsql as $$
+begin
+  if new.status = 'active' and old.status is distinct from 'active' then new.approved_at := now(); end if;
+  return new;
+end $$;
+drop trigger if exists members_stamp_approval on public.members;
+create trigger members_stamp_approval before update on public.members
+  for each row execute function public.stamp_member_approval();
+
+-- 권한 (RLS)
+alter table public.members enable row level security;
+alter table public.tours enable row level security;
+alter table public.tour_departures enable row level security;
+alter table public.bookings enable row level security;
+
+drop policy if exists members_self_read on public.members;
+create policy members_self_read on public.members for select to authenticated using (id = auth.uid());
+drop policy if exists members_self_update on public.members;
+create policy members_self_update on public.members for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+revoke insert, update, delete on public.members from anon, authenticated;
+grant select on public.members to authenticated;
+grant update (name, phone) on public.members to authenticated;   -- 상태·등급은 본인이 못 바꾼다
+
+drop policy if exists tours_member_read on public.tours;
+create policy tours_member_read on public.tours for select to authenticated using (is_published and public.is_active_member());
+revoke all on public.tours from anon;
+revoke insert, update, delete on public.tours from authenticated;
+grant select on public.tours to authenticated;
+
+drop policy if exists departures_member_read on public.tour_departures;
+create policy departures_member_read on public.tour_departures for select to authenticated using (public.is_active_member());
+revoke all on public.tour_departures from anon;
+revoke insert, update, delete on public.tour_departures from authenticated;
+grant select on public.tour_departures to authenticated;
+
+drop policy if exists bookings_self_read on public.bookings;
+create policy bookings_self_read on public.bookings for select to authenticated using (member_id = auth.uid());
+revoke all on public.bookings from anon;
+revoke insert, update, delete on public.bookings from authenticated;
+grant select on public.bookings to authenticated;
+-- 예약 생성·결제 승인은 Edge Function(service role)만 한다.

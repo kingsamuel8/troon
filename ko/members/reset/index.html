@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비밀번호 재설정 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-auth">
+<p class="eyebrow">Members</p>
+<h1 class="h2">새 비밀번호 설정</h1>
+<form id="f-reset" class="m-form">
+<label>새 비밀번호 (8자 이상)<input type="password" name="password" autocomplete="new-password" required minlength="8"></label>
+<button class="btn btn-solid" type="submit">변경하기</button>
+</form>
+<p class="m-msg" id="msg" role="status"></p>
+</section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script>
+(() => {
+  const { sb, $, notReady } = TGA;
+  if (!sb) return notReady();
+  $("#f-reset").onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: new FormData(e.target).get("password") });
+    $("#msg").textContent = error ? "변경하지 못했습니다. 메일의 링크로 다시 들어와 주세요." : "변경했습니다. 잠시 뒤 로그인 화면으로 이동합니다.";
+    if (!error) setTimeout(() => location.href = "/ko/members/", 1500);
+  };
+})();
+</script>
+</body>
+</html>

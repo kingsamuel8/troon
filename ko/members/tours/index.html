@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멤버 투어 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-hero">
+<p class="eyebrow">Members Only · Private Golf Tours</p>
+<h1 class="h2">멤버 전용 하이엔드 골프 투어</h1>
+<p class="lead">트룬 코치가 동행하는 소규모 프라이빗 골프 투어입니다. 출발일과 인원을 고르고 바로 결제하면 예약이 확정됩니다.</p>
+</section>
+<section class="m-tours" id="tours"><p class="m-msg">불러오는 중…</p></section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script>
+(async () => {
+  const { sb, esc, won, $, requireActive } = TGA;
+  if (!(await requireActive())) return;
+  const { data, error } = await sb.from("tours").select("slug,title,subtitle,region,nights,days,summary,price_krw,image_url").order("sort");
+  const box = $("#tours");
+  if (error) return box.innerHTML = '<p class="m-msg bad">투어를 불러오지 못했습니다.</p>';
+  if (!data.length) return box.innerHTML = '<p class="m-msg">곧 새 투어가 열립니다.</p>';
+  box.innerHTML = data.map((t) => `
+    <a class="m-tour" href="/ko/members/tour/?t=${encodeURIComponent(t.slug)}">
+      ${t.image_url ? `<img src="${esc(t.image_url)}" alt="" loading="lazy">` : ""}
+      <div>
+        <p class="pkg-tag">${esc(t.region || "")}${t.nights != null ? ` · ${t.nights}박${t.days}일` : ""}</p>
+        <h2>${esc(t.title)}</h2>
+        ${t.subtitle ? `<p class="m-sub">${esc(t.subtitle)}</p>` : ""}
+        ${t.summary ? `<p class="m-sum">${esc(t.summary)}</p>` : ""}
+        <p class="price"><b>${won(t.price_krw)}</b><span>1인 · 자세히 보기 →</span></p>
+      </div>
+    </a>`).join("");
+})();
+</script>
+</body>
+</html>
