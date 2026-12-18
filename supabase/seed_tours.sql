@@ -1,7 +1,7 @@
 -- 멤버 전용 투어 상품: 후지산 쓰루가만 명문 골프 & 미시마 도큐 천연온천 호텔
 -- 가격·구성은 2027 봄판(캐디피 포함) 기준. 대표 확인 전 초안.
 
-insert into public.tours (slug,title,subtitle,region,nights,days,summary,description,includes,excludes,itinerary,price_krw,min_party,max_party,image_url,gallery,courses,hotel,notes,cancel_policy,is_published,sort)
+insert into public.troon_tours (slug,title,subtitle,region,nights,days,summary,description,includes,excludes,itinerary,price_krw,min_party,max_party,image_url,gallery,courses,hotel,notes,cancel_policy,is_published,sort)
 values
 ('fuji-2n3d',
  '후지산 쓰루가만 명문 골프 2박3일',
@@ -40,10 +40,10 @@ values
 on conflict (slug) do nothing;
 
 -- 출발일: 2027년 3~5월. 2박3일은 금요일, 3박4일은 목·금요일. 회당 8석.
-insert into public.tour_departures (tour_id, start_date, end_date, seats)
+insert into public.troon_tour_departures (tour_id, start_date, end_date, seats)
 select t.id, d::date, (d + (t.days - 1) * interval '1 day')::date, 8
-from public.tours t
+from public.troon_tours t
 cross join generate_series('2027-03-01'::date, '2027-05-31'::date, interval '1 day') d
 where ((t.slug = 'fuji-2n3d' and extract(isodow from d) = 5)
     or (t.slug = 'fuji-3n4d' and extract(isodow from d) in (4,5)))
-  and not exists (select 1 from public.tour_departures x where x.tour_id = t.id and x.start_date = d::date);
+  and not exists (select 1 from public.troon_tour_departures x where x.tour_id = t.id and x.start_date = d::date);

@@ -24,27 +24,27 @@ Deno.serve(async (req) => {
   const party = Number(body.party_size);
   if (!body.departure_id || !Number.isInteger(party) || party < 1) return json({ error: "출발일과 인원을 확인해 주세요." }, 400);
 
-  const { data: member } = await admin.from("members").select("status,name").eq("id", user.id).maybeSingle();
+  const { data: member } = await admin.from("troon_members").select("status,name").eq("id", user.id).maybeSingle();
   if (!member || member.status !== "active") return json({ error: "승인된 멤버만 예약할 수 있습니다." }, 403);
 
-  const { data: dep } = await admin.from("tour_departures")
-    .select("id,status,start_date,tour_id,tours(id,title,price_krw,min_party,max_party,is_published)")
+  const { data: dep } = await admin.from("troon_tour_departures")
+    .select("id,status,start_date,tour_id,troon_tours(id,title,price_krw,min_party,max_party,is_published)")
     .eq("id", body.departure_id).maybeSingle();
   // deno-lint-ignore no-explicit-any
-  const tour: any = dep?.tours;
+  const tour: any = dep?.troon_tours;
   if (!dep || !tour || !tour.is_published || dep.status !== "open") return json({ error: "예약할 수 없는 일정입니다." }, 400);
   if (new Date(dep.start_date) <= new Date()) return json({ error: "이미 지난 일정입니다." }, 400);
   if (party < tour.min_party || party > tour.max_party)
     return json({ error: `인원은 ${tour.min_party}~${tour.max_party}명으로 신청해 주세요.` }, 400);
 
-  const { data: left } = await admin.rpc("departure_seats_left", { dep: dep.id });
+  const { data: left } = await admin.rpc("troon_seats_left", { dep: dep.id });
   if ((left ?? 0) < party) return json({ error: `남은 자리가 ${left ?? 0}석입니다.` }, 409);
 
   const amount = tour.price_krw * party;
   const orderId = `TGA-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8)}`;
   const orderName = `${tour.title} ${dep.start_date} ${party}명`.slice(0, 100);
 
-  const { error: insErr } = await admin.from("bookings").insert({
+  const { error: insErr } = await admin.from("troon_bookings").insert({
     order_id: orderId, member_id: user.id, tour_id: tour.id, departure_id: dep.id,
     party_size: party, amount_krw: amount, order_name: orderName,
     note: (body.note ?? "").toString().slice(0, 500) || null,

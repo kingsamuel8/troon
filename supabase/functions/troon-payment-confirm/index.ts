@@ -26,12 +26,12 @@ Deno.serve(async (req) => {
   const amount = Number(b.amount);
   if (!b.paymentKey || !b.orderId || !Number.isFinite(amount)) return json({ error: "결제 정보가 없습니다." }, 400);
 
-  const { data: bk } = await admin.from("bookings").select("*").eq("order_id", b.orderId).maybeSingle();
+  const { data: bk } = await admin.from("troon_bookings").select("*").eq("order_id", b.orderId).maybeSingle();
   if (!bk || bk.member_id !== u.user.id) return json({ error: "예약을 찾을 수 없습니다." }, 404);
   if (bk.status === "paid") return json({ ok: true, booking: bk });
   if (bk.status !== "pending_payment") return json({ error: "결제할 수 없는 예약입니다." }, 400);
   if (bk.amount_krw !== amount) {
-    await admin.from("bookings").update({ status: "failed" }).eq("id", bk.id);
+    await admin.from("troon_bookings").update({ status: "failed" }).eq("id", bk.id);
     return json({ error: "결제 금액이 예약 금액과 다릅니다." }, 400);
   }
 
@@ -46,11 +46,11 @@ Deno.serve(async (req) => {
   });
   const pay = await res.json();
   if (!res.ok) {
-    await admin.from("bookings").update({ status: "failed", payment_raw: pay }).eq("id", bk.id);
+    await admin.from("troon_bookings").update({ status: "failed", payment_raw: pay }).eq("id", bk.id);
     return json({ error: pay?.message ?? "결제 승인에 실패했습니다.", code: pay?.code }, 400);
   }
 
-  const { data: done } = await admin.from("bookings").update({
+  const { data: done } = await admin.from("troon_bookings").update({
     status: "paid", payment_key: pay.paymentKey, payment_method: pay.method,
     receipt_url: pay.receipt?.url ?? null, paid_at: pay.approvedAt ?? new Date().toISOString(), payment_raw: pay,
   }).eq("id", bk.id).select().single();

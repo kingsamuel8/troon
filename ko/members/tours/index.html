@@ -46,7 +46,7 @@
 (async () => {
   const { sb, esc, won, $, requireActive } = TGA;
   if (!(await requireActive())) return;
-  const { data, error } = await sb.from("tours").select("slug,title,subtitle,region,nights,days,summary,price_krw,image_url").order("sort");
+  const { data, error } = await sb.from("troon_tours").select("slug,title,subtitle,region,nights,days,summary,price_krw,image_url").order("sort");
   const box = $("#tours");
   if (error) return box.innerHTML = '<p class="m-msg bad">투어를 불러오지 못했습니다.</p>';
   if (!data.length) return box.innerHTML = '<p class="m-msg">곧 새 투어가 열립니다.</p>';

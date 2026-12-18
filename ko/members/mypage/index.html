@@ -45,14 +45,14 @@
 (async () => {
   const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
   if (!(await requireActive())) return;
-  const { data } = await sb.from("bookings")
-    .select("order_id,order_name,party_size,amount_krw,status,receipt_url,created_at,tour_departures(start_date,end_date)")
+  const { data } = await sb.from("troon_bookings")
+    .select("order_id,order_name,party_size,amount_krw,status,receipt_url,created_at,troon_tour_departures(start_date,end_date)")
     .neq("status", "pending_payment").order("created_at", { ascending: false });
   const box = $("#list");
   if (!data?.length) return box.innerHTML = '<p class="m-msg">아직 예약이 없습니다.</p><a class="btn btn-solid" href="/ko/members/tours/">멤버 투어 보기</a>';
   box.innerHTML = `<table class="m-table"><thead><tr><th>상품</th><th>일정</th><th>인원</th><th>금액</th><th>상태</th></tr></thead><tbody>${
     data.map((b) => `<tr><td>${esc(b.order_name)}<small>${esc(b.order_id)}</small></td>
-      <td>${b.tour_departures ? fmtDate(b.tour_departures.start_date) + " ~ " + fmtDate(b.tour_departures.end_date) : ""}</td>
+      <td>${b.troon_tour_departures ? fmtDate(b.troon_tour_departures.start_date) + " ~ " + fmtDate(b.troon_tour_departures.end_date) : ""}</td>
       <td>${b.party_size}명</td><td>${won(b.amount_krw)}</td>
       <td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span>${b.receipt_url ? ` <a href="${esc(b.receipt_url)}" target="_blank" rel="noopener">영수증</a>` : ""}</td></tr>`).join("")
   }</tbody></table><p class="m-fine">취소·일정 변경은 상담 문의로 예약 번호와 함께 요청해 주세요.</p>`;

@@ -17,7 +17,7 @@
   async function member() {
     const s = await session();
     if (!s) return { session: null, member: null };
-    const { data } = await sb.from("members").select("*").eq("id", s.user.id).maybeSingle();
+    const { data } = await sb.from("troon_members").select("*").eq("id", s.user.id).maybeSingle();
     return { session: s, member: data };
   }
   // 승인 회원만 들어올 수 있는 페이지에서 부른다.

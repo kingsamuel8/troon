@@ -45,13 +45,13 @@
   if (!m) return;
   const slug = new URLSearchParams(location.search).get("t");
   const box = $("#detail");
-  const { data: t } = await sb.from("tours").select("*").eq("slug", slug).maybeSingle();
+  const { data: t } = await sb.from("troon_tours").select("*").eq("slug", slug).maybeSingle();
   if (!t) return box.innerHTML = '<p class="m-msg bad">투어를 찾을 수 없습니다.</p><a class="btn btn-line" href="/ko/members/tours/">투어 목록</a>';
   document.title = `${t.title} | 트룬 골프 아카데미 멤버십`;
   const today = new Date().toISOString().slice(0, 10);
-  const { data: deps } = await sb.from("tour_departures").select("id,start_date,end_date,status").eq("tour_id", t.id).gt("start_date", today).order("start_date");
+  const { data: deps } = await sb.from("troon_tour_departures").select("id,start_date,end_date,status").eq("tour_id", t.id).gt("start_date", today).order("start_date");
   const left = {};
-  await Promise.all((deps || []).map(async (d) => { const r = await sb.rpc("departure_seats_left", { dep: d.id }); left[d.id] = r.data ?? 0; }));
+  await Promise.all((deps || []).map(async (d) => { const r = await sb.rpc("troon_seats_left", { dep: d.id }); left[d.id] = r.data ?? 0; }));
   const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
   const opts = (deps || []).map((d) => {
     const n = left[d.id], off = d.status !== "open" || n < t.min_party;
@@ -106,7 +106,7 @@
     e.preventDefault();
     msg("예약을 만드는 중…");
     try {
-      order = await callFn("tour-booking", { departure_id: f.departure_id.value, party_size: Number(f.party_size.value), note: f.note.value });
+      order = await callFn("troon-tour-booking", { departure_id: f.departure_id.value, party_size: Number(f.party_size.value), note: f.note.value });
     } catch (err) { return msg(err.message, true); }
     msg("");
     f.hidden = true; $("#pay").hidden = false;

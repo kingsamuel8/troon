@@ -48,9 +48,9 @@
   const q = new URLSearchParams(location.search);
   const box = $("#result");
   try {
-    const r = await callFn("tour-payment-confirm", { paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: q.get("amount") });
+    const r = await callFn("troon-payment-confirm", { paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: q.get("amount") });
     const b = r.booking;
-    const { data: d } = await sb.from("tour_departures").select("start_date,end_date").eq("id", b.departure_id).maybeSingle();
+    const { data: d } = await sb.from("troon_tour_departures").select("start_date,end_date").eq("id", b.departure_id).maybeSingle();
     box.innerHTML = `<p class="eyebrow">Confirmed</p><h1 class="h2">예약이 확정되었습니다</h1>
       <dl class="m-itin"><dt>상품</dt><dd>${esc(b.order_name)}</dd>
       ${d ? `<dt>일정</dt><dd>${fmtDate(d.start_date)} ~ ${fmtDate(d.end_date)}</dd>` : ""}
