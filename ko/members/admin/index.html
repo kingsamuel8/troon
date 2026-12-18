@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-hero">
+<p class="eyebrow">Admin</p>
+<h1 class="h2">멤버십 관리자</h1>
+<p class="lead">가입 신청 승인, 예약 확인, 출발일 좌석 관리를 여기서 합니다. 환불은 페이앱 판매자 관리자에서 먼저 하고, 여기서 예약을 '취소됨'으로 바꿔 주세요.</p>
+</section>
+<section class="m-admin">
+<div class="m-tabs" role="tablist">
+<button type="button" role="tab" aria-selected="true" data-tab="members">회원 <span id="c-pending"></span></button>
+<button type="button" role="tab" aria-selected="false" data-tab="bookings">예약</button>
+<button type="button" role="tab" aria-selected="false" data-tab="departures">출발일</button>
+</div>
+<p class="m-msg" id="msg" role="status"></p>
+<div id="p-members"></div>
+<div id="p-bookings" hidden></div>
+<div id="p-departures" hidden></div>
+</section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script>
+(async () => {
+  const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
+  const m = await requireActive();
+  if (!m) return;
+  if (m.member.tier !== "admin") { $("#app").innerHTML = '<div class="m-empty"><h1 class="h2">관리자만 볼 수 있습니다</h1><a class="btn btn-line" href="/ko/members/tours/">멤버 투어로</a></div>'; return; }
+  const msg = (t, bad) => { $("#msg").textContent = t; $("#msg").classList.toggle("bad", !!bad); };
+  const dt = (s) => s ? new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "2-digit", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const MS = { pending: "승인 대기", active: "승인", suspended: "정지" };
+  const call = async (fn, args, ok) => { const { error } = await sb.rpc(fn, args); if (error) return msg("바꾸지 못했습니다: " + error.message, true); msg(ok); load(); };
+
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    ["members", "bookings", "departures"].forEach((k) => $("#p-" + k).hidden = k !== b.dataset.tab);
+  });
+
+  async function members() {
+    const { data } = await sb.from("troon_members").select("*").order("created_at", { ascending: false });
+    const order = { pending: 0, active: 1, suspended: 2 };
+    data.sort((a, b) => order[a.status] - order[b.status]);
+    const pending = data.filter((x) => x.status === "pending").length;
+    $("#c-pending").textContent = pending ? `(${pending})` : "";
+    $("#p-members").innerHTML = `<table class="m-table"><thead><tr><th>이름</th><th>연락처</th><th>신청일</th><th>상태</th><th></th></tr></thead><tbody>${
+      data.map((x) => `<tr><td>${esc(x.name)}${x.tier === "admin" ? " <small>관리자</small>" : ""}</td>
+        <td>${esc(x.phone || "")}<small>${esc(x.email || "")}</small></td><td>${dt(x.created_at)}</td>
+        <td><span class="m-badge s-${x.status === "active" ? "paid" : x.status === "suspended" ? "cancelled" : "pending"}">${MS[x.status]}</span></td>
+        <td class="m-act">${x.id === m.session.user.id ? "" : [
+          x.status !== "active" ? `<button class="m-btn" data-m="${x.id}" data-s="active">승인</button>` : "",
+          x.status !== "suspended" ? `<button class="m-btn line" data-m="${x.id}" data-s="suspended">${x.status === "pending" ? "거절" : "정지"}</button>` : "",
+        ].join("")}</td></tr>`).join("") || '<tr><td colspan="5">아직 신청이 없습니다.</td></tr>'
+    }</tbody></table>`;
+    $("#p-members").querySelectorAll("[data-m]").forEach((b) => b.onclick = () =>
+      call("troon_admin_set_member", { p_id: b.dataset.m, p_status: b.dataset.s }, b.dataset.s === "active" ? "승인했습니다." : "바꿨습니다."));
+    return Object.fromEntries(data.map((x) => [x.id, x]));
+  }
+
+  async function bookings(mem) {
+    const { data } = await sb.from("troon_bookings").select("*,troon_tour_departures(start_date,end_date)").order("created_at", { ascending: false }).limit(300);
+    const paid = data.filter((b) => b.status === "paid");
+    const total = paid.reduce((s, b) => s + b.amount_krw, 0);
+    $("#p-bookings").innerHTML = `<p class="m-sum">확정 ${paid.length}건 · ${paid.reduce((s, b) => s + b.party_size, 0)}명 · ${won(total)}</p>
+      <table class="m-table"><thead><tr><th>예약</th><th>회원</th><th>일정·인원</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody>${
+      data.map((b) => { const u = mem[b.member_id] || {}; const d = b.troon_tour_departures;
+        return `<tr><td>${esc(b.order_name)}<small>${esc(b.order_id)} · ${dt(b.created_at)}</small>${b.note ? `<small>요청: ${esc(b.note)}</small>` : ""}</td>
+        <td>${esc(u.name || "")}<small>${esc(u.phone || "")}</small></td>
+        <td>${d ? fmtDate(d.start_date) + " ~ " + fmtDate(d.end_date) : ""}<small>${b.party_size}명</small></td>
+        <td>${won(b.amount_krw)}</td><td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span></td>
+        <td class="m-act">${b.status === "paid" || b.status === "cancel_requested" ? `<button class="m-btn line" data-b="${b.id}">취소됨으로</button>` : ""}</td></tr>`; }).join("")
+      || '<tr><td colspan="6">아직 예약이 없습니다.</td></tr>'
+    }</tbody></table><p class="m-fine">'결제 대기'는 결제창에서 멈춘 건으로, 30분이 지나면 좌석 계산에서 빠집니다.</p>`;
+    $("#p-bookings").querySelectorAll("[data-b]").forEach((b) => b.onclick = () => {
+      if (confirm("페이앱에서 환불을 마쳤나요? 이 예약을 '취소됨'으로 바꿉니다.")) call("troon_admin_set_booking", { p_id: b.dataset.b, p_status: "cancelled" }, "취소됨으로 바꿨습니다.");
+    });
+  }
+
+  async function departures() {
+    const [{ data: tours }, { data: deps }] = await Promise.all([
+      sb.from("troon_tours").select("id,title,sort").order("sort"),
+      sb.from("troon_tour_departures").select("*").order("start_date"),
+    ]);
+    const left = {};
+    await Promise.all(deps.map(async (d) => { left[d.id] = (await sb.rpc("troon_seats_left", { dep: d.id })).data ?? 0; }));
+    $("#p-departures").innerHTML = tours.map((t) => `<h2 class="h3">${esc(t.title)}</h2>
+      <table class="m-table"><thead><tr><th>출발일</th><th>좌석</th><th>예약됨</th><th>남음</th><th>상태</th><th></th></tr></thead><tbody>${
+      deps.filter((d) => d.tour_id === t.id).map((d) => `<tr><td>${fmtDate(d.start_date)} ~ ${fmtDate(d.end_date)}</td>
+        <td><input class="m-seat" type="number" min="0" value="${d.seats}" data-d="${d.id}" data-st="${d.status}" aria-label="좌석 수"></td>
+        <td>${d.seats - left[d.id]}</td><td>${left[d.id]}</td>
+        <td><span class="m-badge s-${d.status === "open" ? "paid" : "cancelled"}">${d.status === "open" ? "예약 받음" : "마감"}</span></td>
+        <td class="m-act"><button class="m-btn line" data-tg="${d.id}" data-seats="${d.seats}" data-st="${d.status === "open" ? "closed" : "open"}">${d.status === "open" ? "마감하기" : "다시 열기"}</button></td></tr>`).join("")
+      }</tbody></table>`).join("") + '<p class="m-fine">좌석 수를 바꾸고 칸 밖을 누르면 저장됩니다. 새 출발일 추가는 말씀해 주시면 넣어 드립니다.</p>';
+    $("#p-departures").querySelectorAll("[data-tg]").forEach((b) => b.onclick = () =>
+      call("troon_admin_set_departure", { p_id: b.dataset.tg, p_seats: Number(b.dataset.seats), p_status: b.dataset.st }, "바꿨습니다."));
+    $("#p-departures").querySelectorAll(".m-seat").forEach((i) => i.onchange = () =>
+      call("troon_admin_set_departure", { p_id: i.dataset.d, p_seats: Math.max(0, Number(i.value) || 0), p_status: i.dataset.st }, "좌석 수를 저장했습니다."));
+  }
+
+  async function load() {
+    try { const mem = await members(); await Promise.all([bookings(mem), departures()]); }
+    catch (e) { msg("불러오지 못했습니다. 새로고침해 주세요.", true); }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

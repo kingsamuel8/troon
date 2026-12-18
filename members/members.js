@@ -37,7 +37,7 @@
     const el = $("#m-user");
     if (!el) return;
     if (m && m.session) {
-      el.innerHTML = `<a href="/ko/members/tours/">멤버 투어</a><a href="/ko/members/mypage/">내 예약</a><button type="button" class="m-link" id="m-logout">로그아웃</button>`;
+      el.innerHTML = `<a href="/ko/members/tours/">멤버 투어</a><a href="/ko/members/mypage/">내 예약</a>${m.member?.tier === "admin" ? '<a href="/ko/members/admin/">관리자</a>' : ""}<button type="button" class="m-link" id="m-logout">로그아웃</button>`;
       $("#m-logout").onclick = async () => { await sb.auth.signOut(); location.href = "/ko/members/"; };
     } else {
       el.innerHTML = `<a href="/ko/members/">멤버 로그인</a>`;
