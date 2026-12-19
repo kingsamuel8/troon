@@ -37,6 +37,7 @@
 <button type="button" role="tab" aria-selected="false" data-tab="departures">출발일</button>
 </div>
 <p class="m-msg" id="msg" role="status"></p>
+<p class="m-fine">가입 신청·예약 요청은 텔레그램으로 알려 드립니다. <button type="button" class="m-btn line" id="tg-test">텔레그램 알림 시험</button></p>
 <div id="p-members"></div>
 <div id="p-bookings" hidden></div>
 <div id="p-departures" hidden></div>
@@ -145,6 +146,10 @@
     try { const mem = await members(); await Promise.all([bookings(mem), departures()]); }
     catch (e) { msg("불러오지 못했습니다. 새로고침해 주세요.", true); }
   }
+  $("#tg-test").onclick = async () => {
+    msg("시험 알림을 보내는 중…");
+    try { await callFn("troon-notify", { kind: "test" }); msg("텔레그램을 확인해 보세요."); } catch (e) { msg(e.message, true); }
+  };
   load();
 })();
 </script>

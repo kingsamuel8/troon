@@ -93,7 +93,9 @@
         <button class="btn btn-solid" type="submit">트룬 멤버 신청</button></form>`;
       $("#f-apply").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target);
         const { error } = await sb.rpc("troon_apply", { p_name: f.get("name"), p_phone: f.get("phone") });
-        if (error) return alert("신청하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); show(); };
+        if (error) return alert("신청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+        const s = await TGA.session(); if (s) TGA.callFn("troon-notify", { kind: "signup", user_id: s.user.id }).catch(() => {});
+        show(); };
     } else {
       st.innerHTML = `<h2 class="h3">${name}님, 가입 신청이 접수되었습니다.</h2><p>멤버 승인 후 투어 일정과 예약이 열립니다. 승인 결과는 연락드리겠습니다.</p>`;
     }
@@ -125,6 +127,7 @@
       options: { data: { app: "troon", name: f.get("name"), phone: f.get("phone") }, emailRedirectTo: location.origin + "/ko/members/" },
     });
     if (error) return msg(error.message.includes("registered") ? "이미 가입된 이메일입니다." : "가입 신청에 실패했습니다: " + error.message, true);
+    if (data.user?.id) TGA.callFn("troon-notify", { kind: "signup", user_id: data.user.id }).catch(() => {});
     if (!data.session) return msg("인증 메일을 보냈습니다. 메일의 링크를 누르면 가입 신청이 완료됩니다.");
     msg(""); show();
   };

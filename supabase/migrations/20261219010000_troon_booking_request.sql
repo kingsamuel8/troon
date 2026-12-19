@@ -26,3 +26,12 @@ begin
   if p_status not in ('requested','pending_payment','paid','failed','cancel_requested','cancelled') then raise exception 'bad status'; end if;
   update public.troon_bookings set status = p_status where id = p_id;
 end $$;
+
+-- 서버 전용 설정값 (예: 텔레그램 알림 받을 대화방 번호). 화면에서는 읽을 수 없다.
+create table if not exists public.troon_settings (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now()
+);
+alter table public.troon_settings enable row level security;
+revoke all on public.troon_settings from anon, authenticated;
