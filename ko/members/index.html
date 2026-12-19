@@ -105,6 +105,7 @@
     $("#f-signup").hidden = b.dataset.tab !== "signup";
     msg("");
   });
+  if (location.hash === "#signup") document.querySelector('[data-tab="signup"]').click();
 
   $("#f-login").onsubmit = async (e) => {
     e.preventDefault();

@@ -38,6 +38,11 @@ html:lang(ko) .h2{font-family:'Noto Serif KR',serif;font-size:clamp(26px,3vw,42p
 .btn-line{border:1px solid rgba(243,241,234,.5)}
 .nav .btn-sm{padding:11px 22px;border:1px solid var(--ivory);color:var(--ivory)}
 @media(max-width:860px){.nav>a:not(.btn-sm){display:none}}
+.m-entry{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top>.m-entry+.nav{flex-basis:100%}
+.m-entry a{padding:11px 18px;font-size:14px;font-weight:500;line-height:1.3}
+.m-entry .m-login{border:1px solid var(--sage);color:var(--sage)}
+.m-entry .m-join{background:var(--sage);color:var(--green)}
 
 /* hero */
 .hero{padding:clamp(72px,11vw,168px) max(6vw,20px) clamp(56px,8vw,112px);display:flex;flex-direction:column;gap:36px}
