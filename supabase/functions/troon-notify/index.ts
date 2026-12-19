@@ -1,5 +1,5 @@
 // 대표 텔레그램 알림: 새 멤버 가입 신청, 예약 요청, 결제 완료를 알린다.
-// 비밀값: TELEGRAM_BOT_TOKEN (필수), TELEGRAM_CHAT_ID (선택: 없으면 봇에게 마지막으로 말을 건 대화방을 찾아 troon_settings에 저장)
+// 봇 토큰: 비밀값 TELEGRAM_BOT_TOKEN 또는 troon_settings.telegram_bot_token (서버 전용 표), TELEGRAM_CHAT_ID (선택: 없으면 봇에게 마지막으로 말을 건 대화방을 찾아 troon_settings에 저장)
 // 화면에서 부를 때(JWT 확인 끔): { kind: "signup", user_id } → 15분 안에 만들어진 승인 대기 멤버일 때만 보낸다.
 // 다른 함수에서 부를 때: notify(admin, text) 를 복사해 쓴다. 관리자 시험: { kind: "test" } + 관리자 로그인.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -29,8 +29,12 @@ async function chatId(admin: SupabaseClient, token: string): Promise<string | nu
 }
 
 async function notify(admin: SupabaseClient, text: string): Promise<string | null> {
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  if (!token) return "TELEGRAM_BOT_TOKEN 비밀값이 없습니다.";
+  let token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  if (!token) {
+    const { data } = await admin.from("troon_settings").select("value").eq("key", "telegram_bot_token").maybeSingle();
+    token = data?.value ?? undefined;
+  }
+  if (!token) return "텔레그램 봇 토큰이 없습니다.";
   const id = await chatId(admin, token);
   if (!id) return "봇에게 먼저 아무 말이나 한 번 보내 주세요.";
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
