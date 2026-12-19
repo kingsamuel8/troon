@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   if (uerr || !u?.user) return json({ error: "로그인이 필요합니다." }, 401);
   const user = u.user;
 
-  let body: { departure_id?: string; party_size?: number; note?: string; phone?: string };
+  let body: { departure_id?: string; party_size?: number; note?: string; phone?: string; courses?: string[] };
   try { body = await req.json(); } catch { return json({ error: "잘못된 요청입니다." }, 400); }
   const party = Number(body.party_size);
   if (!body.departure_id || !Number.isInteger(party) || party < 1) return json({ error: "출발일과 인원을 확인해 주세요." }, 400);
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   if (!member || member.status !== "active") return json({ error: "승인된 멤버만 예약할 수 있습니다." }, 403);
 
   const { data: dep } = await admin.from("troon_tour_departures")
-    .select("id,status,start_date,tour_id,troon_tours(id,title,price_krw,min_party,max_party,is_published)")
+    .select("id,status,start_date,tour_id,troon_tours(id,title,price_krw,min_party,max_party,is_published,nights,courses)")
     .eq("id", body.departure_id).maybeSingle();
   // deno-lint-ignore no-explicit-any
   const tour: any = dep?.troon_tours;
@@ -54,6 +54,15 @@ Deno.serve(async (req) => {
   const phone = String(body.phone || member.phone || "").replace(/\D/g, "");
   if (phone.length < 10) return json({ error: "결제 안내를 받을 휴대폰 번호를 입력해 주세요." }, 400);
 
+  // 코스 선택형: 라운드 수(박 수)만큼 투어의 코스 중에서 고른다. 추가 요금 없음(대표 12/19).
+  const names: string[] = Array.isArray(tour.courses) ? tour.courses.map((c: { name: string }) => c.name) : [];
+  const rounds = names.length > 1 ? Math.max(1, tour.nights || 1) : 0;
+  const picks = Array.isArray(body.courses) ? body.courses.map(String) : [];
+  if (rounds && (picks.length !== rounds || picks.some((p) => !names.includes(p))))
+    return json({ error: "라운드별 희망 코스를 골라 주세요." }, 400);
+  const courseLine = picks.length ? "희망 코스: " + picks.map((p, i) => `${i + 1}R ${p}`).join(", ") : "";
+  const userNote = (body.note ?? "").toString().slice(0, 400);
+
   const amount = tour.price_krw * party;
   const orderId = `TGA-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8)}`;
   const orderName = `${tour.title} ${dep.start_date} ${party}명`.slice(0, 100);
@@ -61,7 +70,7 @@ Deno.serve(async (req) => {
   const { error: insErr } = await admin.from("troon_bookings").insert({
     order_id: orderId, member_id: user.id, tour_id: tour.id, departure_id: dep.id,
     party_size: party, amount_krw: amount, order_name: orderName,
-    note: (body.note ?? "").toString().slice(0, 500) || null,
+    note: [courseLine, userNote].filter(Boolean).join(" / ") || null,
   });
   if (insErr) return json({ error: "예약을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요." }, 500);
 
