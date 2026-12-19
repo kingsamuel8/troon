@@ -292,6 +292,10 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .m-courses small{color:var(--muted);font-size:12px}
 .m-courses span{color:var(--sage);font-size:13px}
 .m-courses p{font-size:14px;color:#E4E2DA;font-weight:300;margin-top:6px}
+.m-courses .m-tag{font-style:normal;font-family:'Noto Serif KR',serif;font-size:15px;line-height:1.6;color:var(--ivory);margin:8px 0 2px}
+.m-points{margin:10px 0 0;display:grid;gap:2px}
+.m-points dt{font-size:13px;color:var(--sage);font-weight:500;margin-top:8px}
+.m-points dd{margin:0;font-size:14px;color:#E4E2DA;font-weight:300}
 .m-hero.m-bg{max-width:none;min-height:clamp(320px,42vw,520px);justify-content:flex-end;padding-bottom:clamp(40px,5vw,72px);background-size:cover;background-position:center;position:relative}
 .m-hero.m-bg>*{max-width:760px;position:relative}
 .m-hero.m-bg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,38,32,.15) 0%,rgba(14,38,32,.55) 55%,var(--green) 100%)}
