@@ -46,15 +46,16 @@
   const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
   if (!(await requireActive())) return;
   const { data } = await sb.from("troon_bookings")
-    .select("order_id,order_name,party_size,amount_krw,status,receipt_url,created_at,troon_tour_departures(start_date,end_date)")
-    .neq("status", "pending_payment").order("created_at", { ascending: false });
+    .select("order_id,order_name,party_size,amount_krw,status,receipt_url,pay_url,pay_requested_at,created_at,troon_tour_departures(start_date,end_date)")
+    .or("status.neq.pending_payment,pay_requested_at.not.is.null").order("created_at", { ascending: false });
   const box = $("#list");
-  if (!data?.length) return box.innerHTML = '<p class="m-msg">아직 예약이 없습니다.</p><a class="btn btn-solid" href="/ko/members/tours/">멤버 투어 보기</a>';
-  box.innerHTML = `<table class="m-table"><thead><tr><th>상품</th><th>일정</th><th>인원</th><th>금액</th><th>상태</th></tr></thead><tbody>${
+  const notice = new URLSearchParams(location.search).get("requested") ? '<p class="m-msg ok">예약 요청이 접수되었습니다. 담당자가 확인 후 연락드리고, 결제 링크를 문자로 보내 드립니다.</p>' : "";
+  if (!data?.length) return box.innerHTML = notice + '<p class="m-msg">아직 예약이 없습니다.</p><a class="btn btn-solid" href="/ko/members/tours/">멤버 투어 보기</a>';
+  box.innerHTML = notice + `<table class="m-table"><thead><tr><th>상품</th><th>일정</th><th>인원</th><th>금액</th><th>상태</th></tr></thead><tbody>${
     data.map((b) => `<tr><td>${esc(b.order_name)}<small>${esc(b.order_id)}</small></td>
       <td>${b.troon_tour_departures ? fmtDate(b.troon_tour_departures.start_date) + " ~ " + fmtDate(b.troon_tour_departures.end_date) : ""}</td>
       <td>${b.party_size}명</td><td>${won(b.amount_krw)}</td>
-      <td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span>${b.receipt_url ? ` <a href="${esc(b.receipt_url)}" target="_blank" rel="noopener">영수증</a>` : ""}</td></tr>`).join("")
+      <td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span>${b.status === "pending_payment" && b.pay_url ? ` <a class="m-pay" href="${esc(b.pay_url)}">결제하기</a>` : ""}${b.receipt_url ? ` <a href="${esc(b.receipt_url)}" target="_blank" rel="noopener">영수증</a>` : ""}</td></tr>`).join("")
   }</tbody></table><p class="m-fine">취소·일정 변경은 상담 문의로 예약 번호와 함께 요청해 주세요.</p>`;
 })();
 </script>

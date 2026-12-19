@@ -54,7 +54,7 @@
 <script src="/members/members.js"></script>
 <script>
 (async () => {
-  const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
+  const { sb, esc, won, $, fmtDate, requireActive, STATUS, callFn } = TGA;
   const m = await requireActive();
   if (!m) return;
   if (m.member.tier !== "admin") { $("#app").innerHTML = '<div class="m-empty"><h1 class="h2">관리자만 볼 수 있습니다</h1><a class="btn btn-line" href="/ko/members/tours/">멤버 투어로</a></div>'; return; }
@@ -92,16 +92,29 @@
     const { data } = await sb.from("troon_bookings").select("*,troon_tour_departures(start_date,end_date)").order("created_at", { ascending: false }).limit(300);
     const paid = data.filter((b) => b.status === "paid");
     const total = paid.reduce((s, b) => s + b.amount_krw, 0);
-    $("#p-bookings").innerHTML = `<p class="m-sum">확정 ${paid.length}건 · ${paid.reduce((s, b) => s + b.party_size, 0)}명 · ${won(total)}</p>
+    const reqs = data.filter((b) => b.status === "requested").length;
+    $("#p-bookings").innerHTML = `<p class="m-sum">${reqs ? `상담 대기 ${reqs}건 · ` : ""}확정 ${paid.length}건 · ${paid.reduce((s, b) => s + b.party_size, 0)}명 · ${won(total)}</p>
       <table class="m-table"><thead><tr><th>예약</th><th>회원</th><th>일정·인원</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody>${
       data.map((b) => { const u = mem[b.member_id] || {}; const d = b.troon_tour_departures;
         return `<tr><td>${esc(b.order_name)}<small>${esc(b.order_id)} · ${dt(b.created_at)}</small>${b.note ? `<small>요청: ${esc(b.note)}</small>` : ""}</td>
-        <td>${esc(u.name || "")}<small>${esc(u.phone || "")}</small></td>
+        <td>${esc(u.name || "")}<small>${esc(b.phone || u.phone || "")}</small></td>
         <td>${d ? fmtDate(d.start_date) + " ~ " + fmtDate(d.end_date) : ""}<small>${b.party_size}명</small></td>
         <td>${won(b.amount_krw)}</td><td><span class="m-badge s-${b.status}">${STATUS[b.status] || b.status}</span></td>
-        <td class="m-act">${b.status === "paid" || b.status === "cancel_requested" ? `<button class="m-btn line" data-b="${b.id}">취소됨으로</button>` : ""}</td></tr>`; }).join("")
+        <td class="m-act">${b.status === "requested" ? `<button class="m-btn" data-pr="${b.id}" data-amt="${b.amount_krw}">결제 요청 보내기</button><button class="m-btn line" data-rj="${b.id}">거절</button>` : ""}${b.status === "pending_payment" && b.pay_requested_at ? `<small>${dt(b.pay_requested_at)} 요청 보냄</small><button class="m-btn line" data-pr="${b.id}" data-amt="${b.amount_krw}">다시 보내기</button>` : ""}${b.status === "paid" || b.status === "cancel_requested" ? `<button class="m-btn line" data-b="${b.id}">취소됨으로</button>` : ""}</td></tr>`; }).join("")
       || '<tr><td colspan="6">아직 예약이 없습니다.</td></tr>'
-    }</tbody></table><p class="m-fine">'결제 대기'는 결제창에서 멈춘 건으로, 30분이 지나면 좌석 계산에서 빠집니다.</p>`;
+    }</tbody></table><p class="m-fine">'상담 대기'는 고객이 예약 요청만 한 건입니다. 상담 후 '결제 요청 보내기'를 누르면 금액을 확인하고, 페이앱이 고객 휴대폰으로 결제 링크 문자를 보냅니다. 결제 요청을 보낸 건은 24시간, 바로 결제 중 멈춘 건은 30분 동안 좌석을 잡아 둡니다.</p>`;
+    $("#p-bookings").querySelectorAll("[data-pr]").forEach((b) => b.onclick = async () => {
+      const v = prompt("결제 요청 금액(원)을 확인해 주세요. 상담으로 금액이 바뀌었다면 고쳐 넣으세요.", b.dataset.amt);
+      if (v === null) return;
+      const amount = Number(String(v).replace(/\D/g, ""));
+      if (!amount) return msg("금액을 숫자로 넣어 주세요.", true);
+      b.disabled = true; msg("결제 요청을 보내는 중…");
+      try { await callFn("troon-admin-payrequest", { booking_id: b.dataset.pr, amount }); msg("결제 요청 문자를 보냈습니다."); load(); }
+      catch (e) { msg(e.message, true); b.disabled = false; }
+    });
+    $("#p-bookings").querySelectorAll("[data-rj]").forEach((b) => b.onclick = () => {
+      if (confirm("이 예약 요청을 거절(취소됨)로 바꿀까요? 고객에게는 따로 연락해 주세요.")) call("troon_admin_set_booking", { p_id: b.dataset.rj, p_status: "cancelled" }, "취소됨으로 바꿨습니다.");
+    });
     $("#p-bookings").querySelectorAll("[data-b]").forEach((b) => b.onclick = () => {
       if (confirm("페이앱에서 환불을 마쳤나요? 이 예약을 '취소됨'으로 바꿉니다.")) call("troon_admin_set_booking", { p_id: b.dataset.b, p_status: "cancelled" }, "취소됨으로 바꿨습니다.");
     });

@@ -27,13 +27,14 @@ Deno.serve(async (req) => {
   if (uerr || !u?.user) return json({ error: "로그인이 필요합니다." }, 401);
   const user = u.user;
 
-  let body: { departure_id?: string; party_size?: number; note?: string; phone?: string; courses?: string[] };
+  let body: { mode?: string; departure_id?: string; party_size?: number; note?: string; phone?: string; courses?: string[] };
   try { body = await req.json(); } catch { return json({ error: "잘못된 요청입니다." }, 400); }
   const party = Number(body.party_size);
   if (!body.departure_id || !Number.isInteger(party) || party < 1) return json({ error: "출발일과 인원을 확인해 주세요." }, 400);
 
-  const userid = Deno.env.get("PAYAPP_USERID"), requestkey = Deno.env.get("PAYAPP_REQUESTKEY");
-  if (!userid || !requestkey) return json({ error: "결제 설정을 준비 중입니다. 잠시 뒤 다시 시도해 주세요." }, 503);
+  const isRequest = body.mode === "request";   // 예약 요청(상담 후 결제): 결제 없이 접수만
+  const userid = Deno.env.get("PAYAPP_USERID") ?? "", requestkey = Deno.env.get("PAYAPP_REQUESTKEY") ?? "";
+  if (!isRequest && (!userid || !requestkey)) return json({ error: "결제 설정을 준비 중입니다. 잠시 뒤 다시 시도해 주세요." }, 503);
 
   const { data: member } = await admin.from("troon_members").select("status,name,phone").eq("id", user.id).maybeSingle();
   if (!member || member.status !== "active") return json({ error: "승인된 멤버만 예약할 수 있습니다." }, 403);
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
     return json({ error: `인원은 ${tour.min_party}~${tour.max_party}명으로 신청해 주세요.` }, 400);
 
   const { data: left } = await admin.rpc("troon_seats_left", { dep: dep.id });
-  if ((left ?? 0) < party) return json({ error: `남은 자리가 ${left ?? 0}석입니다.` }, 409);
+  if (!isRequest && (left ?? 0) < party) return json({ error: `남은 자리가 ${left ?? 0}석입니다.` }, 409);
 
   const phone = String(body.phone || member.phone || "").replace(/\D/g, "");
   if (phone.length < 10) return json({ error: "결제 안내를 받을 휴대폰 번호를 입력해 주세요." }, 400);
@@ -69,10 +70,12 @@ Deno.serve(async (req) => {
 
   const { error: insErr } = await admin.from("troon_bookings").insert({
     order_id: orderId, member_id: user.id, tour_id: tour.id, departure_id: dep.id,
-    party_size: party, amount_krw: amount, order_name: orderName,
+    party_size: party, amount_krw: amount, order_name: orderName, phone,
     note: [courseLine, userNote].filter(Boolean).join(" / ") || null,
+    status: isRequest ? "requested" : "pending_payment",
   });
   if (insErr) return json({ error: "예약을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요." }, 500);
+  if (isRequest) return json({ order_id: orderId, amount, order_name: orderName, requested: true });
 
   const origin = (req.headers.get("Origin") || "").replace(/\/$/, "");
   const site = /^https:\/\/(www\.)?troon\.kr$/.test(origin) ? origin : "https://troon.kr";
@@ -90,7 +93,7 @@ Deno.serve(async (req) => {
     await admin.from("troon_bookings").update({ status: "failed", payment_raw: out }).eq("order_id", orderId);
     return json({ error: "결제창을 열지 못했습니다. " + (out.errorMessage || "잠시 뒤 다시 시도해 주세요.") }, 502);
   }
-  await admin.from("troon_bookings").update({ payment_key: out.mul_no }).eq("order_id", orderId);
+  await admin.from("troon_bookings").update({ payment_key: out.mul_no, pay_url: out.payurl }).eq("order_id", orderId);
 
   return json({ order_id: orderId, amount, order_name: orderName, pay_url: out.payurl });
 });

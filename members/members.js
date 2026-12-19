@@ -54,7 +54,7 @@
     if (!res.ok) throw new Error(data.error || "요청을 처리하지 못했습니다.");
     return data;
   }
-  const STATUS = { pending_payment: "결제 대기", paid: "예약 확정", failed: "결제 실패", cancel_requested: "취소 요청", cancelled: "취소됨" };
+  const STATUS = { requested: "상담 대기", pending_payment: "결제 대기", paid: "예약 확정", failed: "결제 실패", cancel_requested: "취소 요청", cancelled: "취소됨" };
 
   window.TGA = { sb, ready, C, won, esc, $, fmtDate, session, member, requireActive, notReady, paintHeader, callFn, STATUS };
 })();
