@@ -68,7 +68,7 @@
         ${t.subtitle ? `<p class="m-sub">${esc(t.subtitle)}</p>` : ""}
         ${t.description ? `<p class="lead">${esc(t.description)}</p>` : ""}
         ${t.gallery?.length ? `<div class="m-gallery">${t.gallery.map((g) => `<img src="${esc(g)}" alt="" loading="lazy">`).join("")}</div>` : ""}
-        ${t.courses?.length ? `<h2 class="h3">골프 코스</h2><div class="m-courses">${t.courses.map((c) => `<div><b>${esc(c.name)}</b><small>${esc(c.en || "")}</small><span>${esc(c.spec || "")}</span><p>${esc(c.text || "")}</p></div>`).join("")}</div>` : ""}
+        ${t.courses?.length ? `<h2 class="h3">골프 코스</h2><div class="m-courses">${t.courses.map((c) => `<div><b>${esc(c.name)}</b><small>${esc(c.en || "")}</small>${c.tag ? `<em class="m-tag">${esc(c.tag)}</em>` : ""}<span>${esc(c.spec || "")}</span><p>${esc(c.text || "")}</p>${c.points?.length ? `<dl class="m-points">${c.points.map((p) => `<dt>${esc(p.t)}</dt><dd>${esc(p.d)}</dd>`).join("")}</dl>` : ""}</div>`).join("")}</div>` : ""}
         ${t.hotel ? `<h2 class="h3">숙소</h2><div class="m-courses"><div><b>${esc(t.hotel.name)}</b><p>${esc(t.hotel.text || "")}</p></div></div>` : ""}
         ${t.itinerary?.length ? `<h2 class="h3">일정</h2><dl class="m-itin">${t.itinerary.map((d) => `<dt>${esc(d.day)}</dt><dd>${esc(d.text)}</dd>`).join("")}</dl>` : ""}
         ${t.includes?.length ? `<h2 class="h3">포함</h2><ul class="ticks">${list(t.includes)}</ul>` : ""}
