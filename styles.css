@@ -321,3 +321,13 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .top>.m-entry+.nav .btn-sm{display:none}
 .m-entry a{padding:9px 14px;font-size:13px}
 }
+
+/* official partner */
+.ally-head{margin-top:clamp(48px,6vw,88px);gap:6px}
+.h3-ally{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(28px,3vw,40px);line-height:1.2;margin:0}
+html:lang(ko) .h3-ally{font-family:'Noto Serif KR',serif;font-size:clamp(24px,2.6vw,32px)}
+.ally{flex-direction:row;flex-wrap:wrap;gap:24px 56px;margin-top:-24px}
+.ally>*{flex:1 1 340px}
+.ally-main{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.ally-sub{font-size:.55em;color:var(--muted);margin-left:8px;font-family:'Noto Sans KR',sans-serif;font-weight:300}
+.ally-text{margin:0;font-size:15px;font-weight:300;color:var(--mist);line-height:1.8}
