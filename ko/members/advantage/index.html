@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>어드밴티지 골프장 예약 요청 | 트룬 골프 아카데미 멤버십</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.ar-wrap{max-width:1180px;margin:0 auto;padding:clamp(36px,5vw,64px) max(5vw,20px) 90px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:start}
+.ar-step{border-top:1px solid rgba(243,241,234,.14);padding:30px 0 34px}
+.ar-step:first-child{border-top:0;padding-top:0}
+.ar-step h2{display:flex;align-items:baseline;gap:14px;font-family:'Noto Serif KR',serif;font-weight:500;font-size:22px;margin-bottom:18px}
+.ar-step h2 span{font-family:'Cormorant Garamond',serif;font-size:30px;color:#D8BC7E;line-height:1}
+.ar-step h2 small{font-family:inherit;font-size:13px;color:var(--mist);font-weight:400}
+.ar-step.off{opacity:.35;pointer-events:none}
+.ar-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ar-chip{font:inherit;font-size:14px;padding:10px 16px;border:1px solid rgba(243,241,234,.3);background:transparent;color:var(--ivory);cursor:pointer}
+.ar-chip:hover{border-color:var(--ivory)}
+.ar-chip small{color:var(--mist);margin-left:6px;font-size:12px}
+.ar-chip[aria-pressed=true]{background:var(--ivory);border-color:var(--ivory);color:#0E2620}
+.ar-chip[aria-pressed=true] small{color:#5B6B60}
+.ar-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ar-tools select,.ar-tools input{font:inherit;font-size:15px;padding:11px 12px;border:1px solid rgba(243,241,234,.35);background:transparent;color:var(--ivory);min-width:0;border-radius:0}
+.ar-tools select option,.ar-grid select option{color:#14211C}
+.ar-tools input{flex:1 1 200px}
+.ar-courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;max-height:620px;overflow:auto;padding:2px}
+.ar-c{position:relative;text-align:left;font:inherit;background:rgba(243,241,234,.04);border:1px solid rgba(243,241,234,.14);padding:0;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .2s,border-color .2s}
+.ar-c:hover{border-color:rgba(243,241,234,.4)}
+.ar-c[aria-pressed=true]{border-color:#D8BC7E;box-shadow:0 0 0 2px #D8BC7E;background:rgba(216,188,126,.08)}
+.ar-c .ph{aspect-ratio:16/10;background:linear-gradient(150deg,#1F4334,#0E2620);overflow:hidden;position:relative}
+.ar-c .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ar-c .ph em{position:absolute;left:10px;bottom:8px;color:#F3F1EA;font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic}
+.ar-c .rk{position:absolute;top:8px;left:8px;background:rgba(14,38,32,.85);color:#E9D9B4;font-size:10px;letter-spacing:.12em;font-weight:600;padding:4px 7px}
+.ar-c .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
+.ar-c b{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:19px;line-height:1.15;color:var(--ivory)}
+.ar-c .tx span{font-size:12.5px;color:var(--mist)}
+.ar-c .ok{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#D8BC7E;color:#0E2620;display:none;align-items:center;justify-content:center;font-size:14px}
+.ar-c[aria-pressed=true] .ok{display:flex}
+.ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ar-grid label,.ar-full{display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--mist)}
+.ar-grid input,.ar-grid select,.ar-full textarea,.ar-full input{font:inherit;font-size:16px;color:var(--ivory);padding:12px 14px;border:1px solid rgba(243,241,234,.35);background:transparent;border-radius:0;color-scheme:dark}
+.ar-grid input:focus,.ar-grid select:focus,.ar-full textarea:focus,.ar-full input:focus,.ar-tools input:focus,.ar-tools select:focus{outline:2px solid var(--sage);outline-offset:1px}
+.ar-full{margin-top:16px}
+.ar-sum{position:sticky;top:96px;background:rgba(243,241,234,.05);border:1px solid rgba(216,188,126,.45);color:#F3F1EA;padding:28px 26px}
+.ar-sum .eyebrow{color:#C9D8B6}
+.ar-sum h3{font-family:'Noto Serif KR',serif;font-weight:500;font-size:20px;margin:6px 0 18px}
+.ar-sum dl{display:grid;grid-template-columns:72px 1fr;gap:10px 12px;font-size:14px;margin-bottom:22px}
+.ar-sum dt{color:#9FB3A5}
+.ar-sum dd{color:#F3F1EA}
+.ar-sum dd.no{color:#6F8577}
+.ar-sum .btn{width:100%;justify-content:center}
+.ar-sum .btn[disabled]{opacity:.45;cursor:not-allowed}
+.ar-sum .m-fine{color:#9FB3A5;margin-top:14px}
+.ar-sum .m-msg{color:#E9D9B4;margin-top:12px}
+.ar-sum .m-msg.bad{color:#F2B8A8}
+.ar-done{max-width:640px;margin:0 auto;padding:80px 20px;text-align:center}
+.ar-done .no{font-family:'Cormorant Garamond',serif;font-size:28px;color:#D8BC7E;margin:10px 0 18px}
+.ar-done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+@media(max-width:900px){.ar-wrap{grid-template-columns:1fr}.ar-sum{position:static}}
+@media(max-width:560px){.ar-grid{grid-template-columns:1fr}.ar-courses{grid-template-columns:1fr 1fr;max-height:none}.ar-c b{font-size:16px}}
+</style>
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="멤버 메뉴">
+<span class="m-user" id="m-user"></span>
+<a href="/ko/#contact" class="btn-sm">상담 문의</a>
+</nav>
+</header>
+
+<main id="app">
+<section class="m-hero m-bg bg-forest">
+<p class="eyebrow">Troon Advantage · Members</p>
+<h1 class="h2">어드밴티지 골프장 예약 요청</h1>
+<p class="lead">국가와 골프장, 날짜를 골라 요청을 남기시면 트룬 골프 아카데미가 골프장에 직접 확인해 회원 요금으로 예약을 잡아 드립니다.</p>
+</section>
+<div id="body"><p class="m-msg" style="padding:40px 20px;text-align:center">불러오는 중…</p></div>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 멤버십 · 젠핏엑스 주식회사</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/members/config.js"></script>
+<script src="/members/members.js"></script>
+<script>
+(async () => {
+  const { sb, esc, $, fmtDate, requireActive } = TGA;
+  const m = await requireActive();
+  if (!m) return;
+  const C = await fetch("/ko/members/advantage/courses.json").then((r) => r.json());
+  const want = new URLSearchParams(location.search).get("c");
+  const st = { k: "", s: "", n: "" };
+  const pre = C.find((c) => c.n === want);
+  if (pre) { st.k = pre.k; st.s = pre.s; st.n = pre.n; }
+
+  const counts = {}; C.forEach((c) => counts[c.k] = (counts[c.k] || 0) + 1);
+  const order = ["미국", "미국 · 하와이"].concat(Object.keys(counts).filter((k) => !k.startsWith("미국")).sort((a, b) => a.localeCompare(b, "ko")));
+  const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const maxd = new Date(Date.now() + 9 * 3600e3 + 365 * 864e5).toISOString().slice(0, 10);
+
+  $("#body").innerHTML = `
+  <div class="ar-wrap">
+    <form id="f" novalidate>
+      <section class="ar-step" id="s1"><h2><span>01</span>국가 선택</h2>
+        <div class="ar-chips" id="countries">${order.map((k) => `<button type="button" class="ar-chip" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${counts[k]}</small></button>`).join("")}</div>
+      </section>
+      <section class="ar-step off" id="s2"><h2><span>02</span>골프장 선택 <small id="s2n"></small></h2>
+        <div class="ar-tools"><select id="state" hidden aria-label="주 선택"></select><input id="q" type="search" placeholder="골프장·도시 이름으로 찾기"></div>
+        <div class="ar-courses" id="courses"></div>
+      </section>
+      <section class="ar-step off" id="s3"><h2><span>03</span>날짜와 인원</h2>
+        <div class="ar-grid">
+          <label>희망 날짜<input type="date" name="play_date" min="${kst}" max="${maxd}" required></label>
+          <label>다른 가능 날짜 (선택)<input type="date" name="alt_date" min="${kst}" max="${maxd}"></label>
+          <label>희망 시간대<select name="tee_time"><option>상관없음</option><option>이른 오전</option><option>오전</option><option>오후</option></select></label>
+          <label>인원 (본인 포함)<select name="players"><option value="1">1명</option><option value="2" selected>2명</option><option value="3">3명</option><option value="4">4명</option></select></label>
+        </div>
+      </section>
+      <section class="ar-step off" id="s4"><h2><span>04</span>예약 문의</h2>
+        <label class="ar-full">연락받을 휴대폰<input name="contact_phone" type="tel" value="${esc(m.member.phone || "")}" placeholder="010-0000-0000" required></label>
+        <label class="ar-full">문의 내용 (선택)<textarea name="message" rows="4" maxlength="1000" placeholder="카트·캐디, 클럽 대여, 숙소 연계, 동반자 정보 등 궁금하신 점을 적어 주세요."></textarea></label>
+      </section>
+    </form>
+    <aside class="ar-sum">
+      <p class="eyebrow">Request Summary</p>
+      <h3>요청 내용</h3>
+      <dl id="sum"></dl>
+      <button type="button" class="btn btn-solid" id="send" disabled>예약 요청 보내기</button>
+      <p class="m-msg" id="msg" role="status"></p>
+      <p class="m-fine">요청은 예약 확정이 아닙니다. 담당자가 골프장 가능 여부와 회원 요금을 확인해 영업일 기준 1~2일 안에 연락드립니다. 진행 상황은 '내 예약'에서 볼 수 있습니다.</p>
+    </aside>
+  </div>`;
+
+  const f = $("#f");
+  const on = (id, yes) => $(id).classList.toggle("off", !yes);
+  function paintCountries() { document.querySelectorAll("#countries .ar-chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === st.k))); }
+  function paintCourses() {
+    const sel = $("#state"), q = $("#q").value.trim().toLowerCase();
+    if (st.k === "미국") {
+      const states = [...new Set(C.filter((c) => c.k === "미국").map((c) => c.s))].sort((a, b) => a.localeCompare(b, "ko"));
+      sel.hidden = false;
+      sel.innerHTML = `<option value="">모든 주</option>` + states.map((s) => `<option ${s === st.s ? "selected" : ""}>${esc(s)}</option>`).join("");
+    } else sel.hidden = true;
+    const list = C.filter((c) => c.k === st.k && (st.k !== "미국" || !st.s || c.s === st.s) && (!q || (c.n + " " + c.c).toLowerCase().includes(q)));
+    $("#s2n").textContent = st.k ? `${st.k} · ${list.length}곳` : "";
+    $("#courses").innerHTML = list.map((c) => `<button type="button" class="ar-c" data-n="${esc(c.n)}" aria-pressed="${c.n === st.n}">
+      <span class="ph">${c.i ? `<img src="${esc(c.i)}" alt="" loading="lazy" onerror="this.remove()">` : `<em>${esc(c.c)}</em>`}${c.r ? `<span class="rk">★ ${esc(c.r)}</span>` : ""}</span>
+      <span class="ok">✓</span><span class="tx"><b>${esc(c.n)}</b><span>${esc(c.s ? c.s + " · " : "")}${esc(c.c)}</span><span>${esc(c.t)}</span></span></button>`).join("") || '<p class="m-msg">찾는 골프장이 없습니다.</p>';
+  }
+  function summary() {
+    const v = (x) => x ? esc(x) : '<span class="no">선택 전</span>';
+    const pd = f.play_date.value, ad = f.alt_date.value;
+    $("#sum").innerHTML = `<dt>국가</dt><dd>${v(st.k)}</dd><dt>골프장</dt><dd>${v(st.n)}</dd>
+      <dt>날짜</dt><dd>${pd ? fmtDate(pd) + (ad ? ` / ${fmtDate(ad)}` : "") : '<span class="no">선택 전</span>'}</dd>
+      <dt>시간대</dt><dd>${esc(f.tee_time.value)}</dd><dt>인원</dt><dd>${f.players.value}명</dd>`;
+    on("#s2", !!st.k); on("#s3", !!st.n); on("#s4", !!(st.n && pd));
+    $("#send").disabled = !(st.k && st.n && pd && f.contact_phone.value.trim());
+  }
+  $("#countries").onclick = (e) => {
+    const b = e.target.closest(".ar-chip"); if (!b) return;
+    if (st.k !== b.dataset.k) { st.k = b.dataset.k; st.s = ""; st.n = ""; $("#q").value = ""; }
+    paintCountries(); paintCourses(); summary();
+    $("#s2").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("#state").onchange = (e) => { st.s = e.target.value; paintCourses(); };
+  $("#q").oninput = paintCourses;
+  $("#courses").onclick = (e) => {
+    const b = e.target.closest(".ar-c"); if (!b) return;
+    st.n = b.dataset.n; const c = C.find((x) => x.n === st.n); st.s = c.s;
+    document.querySelectorAll(".ar-c").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    summary(); if (!f.play_date.value) $("#s3").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  f.addEventListener("input", summary); f.addEventListener("change", summary);
+  paintCountries(); paintCourses(); summary();
+  if (pre) setTimeout(() => $("#s3").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+
+  const msg = (s, bad) => { $("#msg").textContent = s; $("#msg").classList.toggle("bad", !!bad); };
+  $("#send").onclick = async () => {
+    const pd = f.play_date.value, ad = f.alt_date.value || null;
+    if (pd < kst) return msg("희망 날짜는 오늘 이후로 골라 주세요.", true);
+    if (ad && ad < kst) return msg("다른 가능 날짜는 오늘 이후로 골라 주세요.", true);
+    const btn = $("#send"); btn.disabled = true; msg("요청을 보내는 중…");
+    const c = C.find((x) => x.n === st.n);
+    const { data, error } = await sb.from("troon_advantage_requests").insert({
+      country: st.k.replace(" · 하와이", ""), region: c.s || (st.k.includes("하와이") ? "하와이" : null), course: st.n,
+      play_date: pd, alt_date: ad, tee_time: f.tee_time.value, players: Number(f.players.value),
+      contact_phone: f.contact_phone.value.trim(), message: f.message.value.trim() || null,
+    }).select("request_no").single();
+    if (error) { msg("요청을 보내지 못했습니다. 잠시 후 다시 시도하거나 상담 문의로 알려 주세요.", true); btn.disabled = false; return; }
+    window.scrollTo({ top: 0 });
+    $("#body").innerHTML = `<div class="ar-done"><p class="eyebrow">Request Received</p><h2 class="h2">예약 요청을 받았습니다</h2>
+      <p class="no">${esc(data.request_no)}</p>
+      <p class="lead">${esc(st.n)} · ${fmtDate(pd)}${ad ? ` / ${fmtDate(ad)}` : ""} · ${f.players.value}명<br>담당자가 골프장에 확인한 뒤 ${esc(f.contact_phone.value)}(으)로 연락드립니다.</p>
+      <div class="row"><a class="btn btn-solid" href="/ko/members/mypage/">내 예약에서 보기</a><a class="btn btn-line" href="/ko/members/advantage/">다른 골프장 요청하기</a></div></div>`;
+  };
+})();
+</script>
+</body>
+</html>

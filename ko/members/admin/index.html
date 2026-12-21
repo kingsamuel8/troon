@@ -28,16 +28,18 @@
 <section class="m-hero">
 <p class="eyebrow">Admin</p>
 <h1 class="h2">멤버십 관리자</h1>
-<p class="lead">가입 신청 승인, 예약 확인, 출발일 좌석 관리를 여기서 합니다. 환불은 페이앱 판매자 관리자에서 먼저 하고, 여기서 예약을 '취소됨'으로 바꿔 주세요.</p>
+<p class="lead">가입 신청 승인, 어드밴티지 골프장 예약 요청 처리, 투어 예약 확인, 출발일 좌석 관리를 여기서 합니다. 환불은 페이앱 판매자 관리자에서 먼저 하고, 여기서 예약을 '취소됨'으로 바꿔 주세요.</p>
 </section>
 <section class="m-admin">
 <div class="m-tabs" role="tablist">
 <button type="button" role="tab" aria-selected="true" data-tab="members">회원 <span id="c-pending"></span></button>
+<button type="button" role="tab" aria-selected="false" data-tab="advreq">어드밴티지 요청 <span id="c-adv"></span></button>
 <button type="button" role="tab" aria-selected="false" data-tab="bookings">예약</button>
 <button type="button" role="tab" aria-selected="false" data-tab="departures">출발일</button>
 </div>
 <p class="m-msg" id="msg" role="status"></p>
 <div id="p-members"></div>
+<div id="p-advreq" hidden></div>
 <div id="p-bookings" hidden></div>
 <div id="p-departures" hidden></div>
 </section>
@@ -65,7 +67,7 @@
 
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
     document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
-    ["members", "bookings", "departures"].forEach((k) => $("#p-" + k).hidden = k !== b.dataset.tab);
+    ["members", "advreq", "bookings", "departures"].forEach((k) => $("#p-" + k).hidden = k !== b.dataset.tab);
   });
 
   async function members() {
@@ -107,6 +109,32 @@
     });
   }
 
+  const AS = TGA.ADV_STATUS;
+  async function advreq(mem) {
+    const { data, error } = await sb.from("troon_advantage_requests").select("*").order("created_at", { ascending: false }).limit(300);
+    if (error) { $("#p-advreq").innerHTML = '<p class="m-msg bad">어드밴티지 요청 표가 아직 준비되지 않았습니다.</p>'; return; }
+    const open = data.filter((r) => r.status === "requested" || r.status === "checking").length;
+    $("#c-adv").textContent = open ? `(${open})` : "";
+    $("#p-advreq").innerHTML = `<table class="m-table"><thead><tr><th>요청</th><th>회원</th><th>골프장</th><th>날짜·인원</th><th>상태·답변</th><th></th></tr></thead><tbody>${
+      data.map((r) => { const u = mem[r.member_id] || {};
+        return `<tr><td>${esc(r.request_no)}<small>${dt(r.created_at)}</small>${r.message ? `<small>문의: ${esc(r.message)}</small>` : ""}</td>
+        <td>${esc(u.name || "")}<small>${esc(r.contact_phone || u.phone || "")}</small><small>${esc(u.email || "")}</small></td>
+        <td>${esc(r.course)}<small>${esc(r.country)}${r.region ? " · " + esc(r.region) : ""}</small></td>
+        <td>${fmtDate(r.play_date)}${r.alt_date ? `<small>대안 ${fmtDate(r.alt_date)}</small>` : ""}<small>${r.players}명 · ${esc(r.tee_time)}</small></td>
+        <td><span class="m-badge s-${AS[r.status].c}">${AS[r.status].t}</span>${r.admin_reply ? `<small>${esc(r.admin_reply)}</small>` : ""}</td>
+        <td class="m-act">${r.status === "cancelled" ? "" : [
+          r.status === "requested" ? `<button class="m-btn line" data-a="${r.id}" data-s="checking">확인 중</button>` : "",
+          r.status !== "confirmed" ? `<button class="m-btn" data-a="${r.id}" data-s="confirmed">예약 확정</button>` : "",
+          r.status !== "unavailable" ? `<button class="m-btn line" data-a="${r.id}" data-s="unavailable">예약 불가</button>` : "",
+        ].join("")}</td></tr>`; }).join("") || '<tr><td colspan="6">아직 요청이 없습니다.</td></tr>'
+    }</tbody></table><p class="m-fine">확정·불가로 바꿀 때 회원에게 보일 답변(티타임, 요금, 대안 등)을 적을 수 있습니다. 회원에게는 '내 예약'에 표시됩니다.</p>`;
+    $("#p-advreq").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+      let reply = null;
+      if (b.dataset.s !== "checking") { reply = prompt("회원에게 보일 답변 (예: 3/14 오전 8:10 티타임, 회원 요금 1인 $180)", ""); if (reply === null) return; reply = reply.trim() || null; }
+      call("troon_admin_set_advantage_request", { p_id: b.dataset.a, p_status: b.dataset.s, p_reply: reply }, "바꿨습니다.");
+    });
+  }
+
   async function departures() {
     const [{ data: tours }, { data: deps }] = await Promise.all([
       sb.from("troon_tours").select("id,title,sort").order("sort"),
@@ -129,7 +157,7 @@
   }
 
   async function load() {
-    try { const mem = await members(); await Promise.all([bookings(mem), departures()]); }
+    try { const mem = await members(); await Promise.all([advreq(mem), bookings(mem), departures()]); }
     catch (e) { msg("불러오지 못했습니다. 새로고침해 주세요.", true); }
   }
   load();
