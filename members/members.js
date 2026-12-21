@@ -37,7 +37,7 @@
     const el = $("#m-user");
     if (!el) return;
     if (m && m.session) {
-      el.innerHTML = `<a href="/ko/members/tours/">멤버 투어</a><a href="/ko/members/mypage/">내 예약</a>${m.member?.tier === "admin" ? '<a href="/ko/members/admin/">관리자</a>' : ""}<button type="button" class="m-link" id="m-logout">로그아웃</button>`;
+      el.innerHTML = `<a href="/ko/members/advantage/">어드밴티지 예약</a><a href="/ko/members/tours/">멤버 투어</a><a href="/ko/members/mypage/">내 예약</a>${m.member?.tier === "admin" ? '<a href="/ko/members/admin/">관리자</a>' : ""}<button type="button" class="m-link" id="m-logout">로그아웃</button>`;
       $("#m-logout").onclick = async () => { await sb.auth.signOut(); location.href = "/ko/members/"; };
     } else {
       el.innerHTML = `<a href="/ko/members/">멤버 로그인</a>`;
@@ -56,5 +56,7 @@
   }
   const STATUS = { pending_payment: "결제 대기", paid: "예약 확정", failed: "결제 실패", cancel_requested: "취소 요청", cancelled: "취소됨" };
 
-  window.TGA = { sb, ready, C, won, esc, $, fmtDate, session, member, requireActive, notReady, paintHeader, callFn, STATUS };
+  const ADV_STATUS = { requested: { t: "요청 접수", c: "pending" }, checking: { t: "골프장 확인 중", c: "cancel_requested" }, confirmed: { t: "예약 확정", c: "paid" }, unavailable: { t: "예약 불가", c: "failed" }, cancelled: { t: "취소됨", c: "cancelled" } };
+
+  window.TGA = { sb, ready, C, won, esc, $, fmtDate, session, member, requireActive, notReady, paintHeader, callFn, STATUS, ADV_STATUS };
 })();

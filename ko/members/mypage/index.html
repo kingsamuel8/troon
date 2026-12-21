@@ -29,7 +29,8 @@
 <p class="eyebrow">My Bookings</p>
 <h1 class="h2">내 예약</h1>
 </section>
-<section class="m-list" id="list"><p class="m-msg">불러오는 중…</p></section>
+<section class="m-list"><h2 class="h3">어드밴티지 골프장 예약 요청</h2><div id="adv"><p class="m-msg">불러오는 중…</p></div></section>
+<section class="m-list"><h2 class="h3">멤버 투어 예약</h2><div id="list"><p class="m-msg">불러오는 중…</p></div></section>
 </main>
 
 <footer>
@@ -43,8 +44,26 @@
 <script src="/members/members.js"></script>
 <script>
 (async () => {
-  const { sb, esc, won, $, fmtDate, requireActive, STATUS } = TGA;
+  const { sb, esc, won, $, fmtDate, requireActive, STATUS, ADV_STATUS } = TGA;
   if (!(await requireActive())) return;
+  async function adv() {
+    const { data, error } = await sb.from("troon_advantage_requests").select("*").order("created_at", { ascending: false });
+    const box = $("#adv");
+    if (error || !data?.length) { box.innerHTML = '<p class="m-msg">아직 요청이 없습니다.</p><a class="btn btn-solid" href="/ko/members/advantage/">어드밴티지 골프장 예약 요청</a>'; return; }
+    box.innerHTML = `<table class="m-table"><thead><tr><th>골프장</th><th>날짜</th><th>인원</th><th>상태</th><th></th></tr></thead><tbody>${
+      data.map((r) => `<tr><td>${esc(r.course)}<small>${esc(r.request_no)} · ${esc(r.country)}</small></td>
+        <td>${fmtDate(r.play_date)}${r.alt_date ? `<small>대안 ${fmtDate(r.alt_date)}</small>` : ""}<small>${esc(r.tee_time)}</small></td>
+        <td>${r.players}명</td>
+        <td><span class="m-badge s-${ADV_STATUS[r.status].c}">${ADV_STATUS[r.status].t}</span>${r.admin_reply ? `<small>${esc(r.admin_reply)}</small>` : ""}</td>
+        <td class="m-act">${r.status === "requested" || r.status === "checking" ? `<button class="m-btn line" data-x="${r.id}">요청 취소</button>` : ""}</td></tr>`).join("")
+    }</tbody></table><p class="m-fine"><a href="/ko/members/advantage/">다른 골프장 예약 요청하기 →</a></p>`;
+    box.querySelectorAll("[data-x]").forEach((b) => b.onclick = async () => {
+      if (!confirm("이 예약 요청을 취소할까요?")) return;
+      const { error } = await sb.rpc("troon_cancel_advantage_request", { p_id: b.dataset.x });
+      if (error) alert("취소하지 못했습니다. 상담 문의로 알려 주세요."); adv();
+    });
+  }
+  adv();
   const { data } = await sb.from("troon_bookings")
     .select("order_id,order_name,party_size,amount_krw,status,receipt_url,created_at,troon_tour_departures(start_date,end_date)")
     .neq("status", "pending_payment").order("created_at", { ascending: false });
