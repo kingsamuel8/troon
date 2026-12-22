@@ -304,7 +304,7 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .bg-river{background-image:url(/images/members/mountain-river.jpg)}
 .bg-forest{background-image:url(/images/members/forest-path.jpg);background-position:center 70%}
 .m-admin{padding:0 max(6vw,20px) clamp(72px,9vw,136px);display:flex;flex-direction:column;gap:20px;overflow-x:auto}
-.m-admin .m-tabs{max-width:560px}
+.m-admin .m-tabs{max-width:760px}
 .m-admin .h3{margin-top:24px}
 .m-admin .m-sum{font-size:15px;color:var(--ivory)}
 .m-act{white-space:nowrap}
@@ -321,3 +321,18 @@ html:lang(ko) .price b{font-family:'Noto Serif KR',serif;font-size:26px}
 .top>.m-entry+.nav .btn-sm{display:none}
 .m-entry a{padding:9px 14px;font-size:13px}
 }
+
+/* 프로그램 신청 */
+.pkg-go{padding:14px 20px;text-align:center}
+.apply small,.m-form small{font-size:13px;color:var(--muted);line-height:1.6}
+.apply small:empty{display:none}
+.apply-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.apply-row input{width:100%;color-scheme:dark}
+.apply-hp{position:absolute;left:-9999px}
+.apply details{font-size:13px;color:var(--mist);line-height:1.7}
+.apply summary{cursor:pointer;color:var(--sage);padding:4px 0}
+.apply-no{font-size:18px;color:var(--sage)}
+.apply .btn-line{align-self:flex-start}
+.apply h2:focus{outline:none}
+.m-wrap{max-width:280px;white-space:pre-line;overflow-wrap:anywhere}
+.m-pick{background:var(--green);color:var(--ivory);border:1px solid rgba(243,241,234,.4);font:inherit;font-size:13px;padding:6px 8px;margin-right:6px}

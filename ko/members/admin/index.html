@@ -35,11 +35,13 @@
 <button type="button" role="tab" aria-selected="true" data-tab="members">회원 <span id="c-pending"></span></button>
 <button type="button" role="tab" aria-selected="false" data-tab="bookings">예약</button>
 <button type="button" role="tab" aria-selected="false" data-tab="departures">출발일</button>
+<button type="button" role="tab" aria-selected="false" data-tab="programs">프로그램 신청 <span id="c-programs"></span></button>
 </div>
 <p class="m-msg" id="msg" role="status"></p>
 <div id="p-members"></div>
 <div id="p-bookings" hidden></div>
 <div id="p-departures" hidden></div>
+<div id="p-programs" hidden></div>
 </section>
 </main>
 
@@ -135,5 +137,6 @@
   load();
 })();
 </script>
+<script src="/ko/members/admin/programs.js"></script>
 </body>
 </html>
