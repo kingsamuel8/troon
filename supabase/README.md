@@ -17,6 +17,12 @@ troon.kr은 정적 사이트라 로그인·예약·결제 기록은 Supabase에 
 - **예약 확인**: `troon_bookings` (`paid` 확정, `pending_payment`는 결제창에서 멈춘 건, 30분 뒤 좌석 계산에서 빠짐).
 - **취소·환불**: 지금은 페이앱 판매자 관리자에서 직접 취소한다. 페이앱 취소 통보가 오면 예약이 자동으로 `cancelled`로 바뀐다.
 
+## 프로그램 신청 접수
+- 신청서 `/ko/apply/`, `/apply/` (`?program=recovery-2d|recovery-3d|rebuild-7d|allback-2d`로 미리 선택). 로그인 없이 받는다.
+- `migrations/20261222000000_troon_program_applications.sql` 실행, Edge Function `troon-program-apply` 배포(JWT 확인 끔).
+- 메일 알림: Secrets에 `TROON_SMTP_USER`(보내는 Gmail 주소), `TROON_SMTP_PASS`(그 계정의 Gmail 앱 비밀번호). 받는 주소는 함수의 `NOTIFY_TO`. 없으면 신청은 저장되고 메일만 안 나간다.
+- 접수 확인: 관리자 페이지 '프로그램 신청' 탭 또는 `troon_program_applications` 표.
+
 ## 페이지
 - `/ko/members/` 로그인·가입 신청 · `/ko/members/tours/` 투어 목록 · `/ko/members/tour/?t=슬러그` 상세·예약·결제
 - `/ko/members/pay/success/`, `/ko/members/pay/fail/` 결제 결과 · `/ko/members/mypage/` 내 예약

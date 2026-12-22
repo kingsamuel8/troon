@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로그램 신청 | 트룬 골프 아카데미</title>
+<meta name="description" content="트룬 골프 아카데미 겨울 특별 캠프 신청. 골프 리커버리, 골프 리빌드, 올백 필드 집중 훈련.">
+<link rel="canonical" href="https://troon.kr/ko/apply/">
+<link rel="alternate" hreflang="en" href="https://troon.kr/apply/">
+<link rel="alternate" hreflang="ko" href="https://troon.kr/ko/apply/">
+<meta property="og:title" content="프로그램 신청 | 트룬 골프 아카데미">
+<meta property="og:description" content="트룬 골프 아카데미 겨울 특별 캠프 신청. 골프 리커버리, 골프 리빌드, 올백 필드 집중 훈련.">
+<meta property="og:url" content="https://troon.kr/ko/apply/">
+<meta property="og:image" content="https://troon.kr/images/og-share-v3.jpg">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/ko/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="메뉴">
+<span class="lang"><a href="/apply/" lang="en" hreflang="en">EN</a></span>
+<a href="/ko/#camp" class="btn-sm">프로그램 보기</a>
+</nav>
+</header>
+
+<main>
+<section class="m-hero">
+<p class="eyebrow">겨울 특별 캠프</p>
+<h1 class="h2">프로그램 신청</h1>
+<p class="lead">연락처를 남겨 주시면 담당자가 전화로 일정을 확인하고 궁금한 점을 안내해 드립니다. 지금은 로그인도 결제도 필요 없습니다.</p>
+</section>
+<section class="m-auth apply" id="apply-box">
+<form id="f-apply" class="m-form">
+<label>프로그램<select name="program" required><option value="">프로그램을 골라 주세요</option>
+<option value="recovery-2d">골프 리커버리 1박2일 · 45만원</option>
+<option value="recovery-3d">골프 리커버리 2박3일 · 75만원</option>
+<option value="rebuild-7d">골프 리빌드 6박7일 · 190만원</option>
+<option value="allback-2d">올백 필드 집중 훈련 1박2일 · 100만원</option>
+</select><small>1인 기준 숙식 포함(2인 1실), 부가세 별도입니다.</small></label>
+<label>이름<input name="name" autocomplete="name" required maxlength="60"></label>
+<label>휴대폰<input name="phone" type="tel" autocomplete="tel" required placeholder="010-0000-0000"></label>
+<label>이메일 (선택)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+<div class="apply-row">
+<label>희망 시작일<input name="start_date" type="date" required></label>
+<label>다른 가능한 날 (선택)<input name="alt_date" type="date"></label>
+</div>
+<small>겨울 캠프는 2026년 12월부터 2027년 2월까지 운영합니다.</small>
+<label>인원<input name="party_size" type="number" inputmode="numeric" min="1" max="20" value="1" required><small id="party-hint" role="status"></small></label>
+<label>요청 사항이나 궁금한 점 (선택)<textarea name="message" rows="4" maxlength="1000"></textarea></label>
+<div class="apply-hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<label class="m-check"><input type="checkbox" name="agree" required> <span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
+<details><summary>수집·이용 내용 보기</summary><p>트룬 골프 아카데미(젠핏엑스 주식회사)는 이름, 휴대폰, 희망일, 인원과 직접 입력하신 이메일, 요청 사항을 받습니다. 신청 접수, 상담 연락, 프로그램 운영에만 쓰고 상담이 끝난 뒤 1년이 지나면 삭제합니다. 동의하지 않으실 수 있으나 그 경우 신청을 받을 수 없습니다. 만 14세 미만은 보호자가 신청해 주세요.</p></details>
+<button class="btn btn-solid" type="submit">신청 보내기</button>
+</form>
+<p class="m-msg" id="msg" role="status"></p>
+<p class="m-fine">전화 <a href="tel:+821057788128">010-5778-8128</a></p>
+</section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>트룬 골프 아카데미 · 하이엔드 글로벌 골프 교육 서비스</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="/members/config.js"></script>
+<script src="/apply/apply.js"></script>
+</body>
+</html>

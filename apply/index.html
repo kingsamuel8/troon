@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply for a programme | Troon Golf Academy</title>
+<meta name="description" content="Apply for the Troon Golf Academy Winter Special Camp: Golf Recovery, Golf Rebuild and All-Back Field Training.">
+<link rel="canonical" href="https://troon.kr/apply/">
+<link rel="alternate" hreflang="en" href="https://troon.kr/apply/">
+<link rel="alternate" hreflang="ko" href="https://troon.kr/ko/apply/">
+<meta property="og:title" content="Apply for a programme | Troon Golf Academy">
+<meta property="og:description" content="Apply for the Troon Golf Academy Winter Special Camp: Golf Recovery, Golf Rebuild and All-Back Field Training.">
+<meta property="og:url" content="https://troon.kr/apply/">
+<meta property="og:image" content="https://troon.kr/images/og-share-v3.jpg">
+<meta name="theme-color" content="#0E2620">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="members">
+
+<header class="top">
+<a href="/" class="logo">TROON GOLF ACADEMY</a>
+<nav class="nav" aria-label="Menu">
+<span class="lang"><a href="/ko/apply/" lang="ko" hreflang="ko">KO</a></span>
+<a href="/#camp" class="btn-sm">Programmes</a>
+</nav>
+</header>
+
+<main>
+<section class="m-hero">
+<p class="eyebrow">Winter Special Camp</p>
+<h1 class="h2">Apply for a programme</h1>
+<p class="lead">Leave your details and we will call you to confirm dates and answer questions. No login or payment is needed now.</p>
+</section>
+<section class="m-auth apply" id="apply-box">
+<form id="f-apply" class="m-form">
+<label>Programme<select name="program" required><option value="">Choose a programme</option>
+<option value="recovery-2d">Golf Recovery, 2 days 1 night · KRW 450,000</option>
+<option value="recovery-3d">Golf Recovery, 3 days 2 nights · KRW 750,000</option>
+<option value="rebuild-7d">Golf Rebuild, 7 days 6 nights · KRW 1,900,000</option>
+<option value="allback-2d">All-Back Field Training, 2 days 1 night · KRW 1,000,000</option>
+</select><small>Prices are per person, twin share with meals, VAT extra.</small></label>
+<label>Name<input name="name" autocomplete="name" required maxlength="60"></label>
+<label>Mobile phone<input name="phone" type="tel" autocomplete="tel" required placeholder="+82 10-0000-0000"></label>
+<label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+<div class="apply-row">
+<label>Preferred start date<input name="start_date" type="date" required></label>
+<label>Another possible date (optional)<input name="alt_date" type="date"></label>
+</div>
+<small>The winter camp runs from December 2026 to February 2027.</small>
+<label>Number of people<input name="party_size" type="number" inputmode="numeric" min="1" max="20" value="1" required><small id="party-hint" role="status"></small></label>
+<label>Requests or questions (optional)<textarea name="message" rows="4" maxlength="1000"></textarea></label>
+<div class="apply-hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<label class="m-check"><input type="checkbox" name="agree" required> <span>I agree to the collection and use of my personal information (required).</span></label>
+<details><summary>What we collect</summary><p>Troon Golf Academy (GENFITX Co., Ltd.) collects your name, mobile phone, preferred dates and number of people, plus your email and requests if you enter them. We use them only to receive your application, contact you and run the programme, and delete them one year after the consultation ends. You may refuse, but we then cannot take your application. Applicants under 14 must have a parent or guardian apply.</p></details>
+<button class="btn btn-solid" type="submit">Send application</button>
+</form>
+<p class="m-msg" id="msg" role="status"></p>
+<p class="m-fine">Call <a href="tel:+821057788128">+82 10-5778-8128</a></p>
+</section>
+</main>
+
+<footer>
+<span class="logo">TROON GOLF ACADEMY</span>
+<span>Troon Golf Academy · High-end global golf education</span>
+<span>© 2026 Troon Korea · troon.kr</span>
+</footer>
+
+<script src="/members/config.js"></script>
+<script src="/apply/apply.js"></script>
+</body>
+</html>
