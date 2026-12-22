@@ -21,6 +21,7 @@ troon.kr은 정적 사이트라 로그인·예약·결제 기록은 Supabase에 
 - 신청서 `/ko/apply/`, `/apply/` (`?program=recovery-2d|recovery-3d|rebuild-7d|allback-2d`로 미리 선택). 로그인 없이 받는다.
 - `migrations/20261222000000_troon_program_applications.sql` 실행, Edge Function `troon-program-apply` 배포(JWT 확인 끔).
 - 메일 알림: Secrets에 `TROON_SMTP_USER`(보내는 Gmail 주소), `TROON_SMTP_PASS`(그 계정의 Gmail 앱 비밀번호). 받는 주소는 함수의 `NOTIFY_TO`. 없으면 신청은 저장되고 메일만 안 나간다.
+- 자동 삭제: `migrations/20261222010000_troon_program_applications_purge.sql` (pg_cron, 매일 04:10 KST). 마지막 상태·메모 변경 뒤 1년이 지난 신청을 지운다.
 - 접수 확인: 관리자 페이지 '프로그램 신청' 탭 또는 `troon_program_applications` 표.
 
 ## 페이지
